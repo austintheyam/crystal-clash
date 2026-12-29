@@ -65,7 +65,7 @@ mon('Shuckle','Bug/Rock',12,2,'Sturdy','No single attack can do more than 3 dama
 mon('Togetic','Fairy/Flying',10,2,'Serene Grace','Can use both attacks in the same turn.',
  a('Wish','Normal',0,'ally',2,{x:'A teammate heals 3 HP at the start of your next turn.'}),a('Fairy Wind','Fairy',2,'pass',2,{d8:1,x:'Can be aimed diagonally and hits past a piece in between.'}));
 mon('Mr. Mime','Psychic/Fairy',8,2,'Filter',"Weaknesses don't add damage against it.",
- a('Reflect','Psychic',0,'self',2,{x:'Teammates within 2 take 2 less damage from attacks until your next turn.'}),a('Psybeam','Psychic',3,'line',3));
+ a('Reflect','Psychic',0,'self',2,{x:'Shields each teammate that is within 2 when you use it. They take 2 less damage from attacks until your next turn, wherever they move and even if Mr. Mime is knocked out. Doesn\'t cover Mr. Mime or the crystal.'}),a('Psybeam','Psychic',3,'line',3));
 mon('Steelix','Steel/Ground',13,1,'Rock Head','Takes 1 less damage from attacks by adjacent opponents.',
  a('Iron Tail','Steel',4,'melee',1),a('Dig','Ground',3,'dig',2,{x:'Tunnels 1 or 2 spaces, then hits an opponent next to where it surfaces, up to 3 spaces from where it started.'}));
 mon('Machamp','Fighting',11,2,'No Guard','Attacks by and against it ignore anything that blocks or reduces damage.',
@@ -99,7 +99,7 @@ mon('Espeon','Psychic',8,3,'Magic Bounce','Once per turn, for 1 energy, moves a 
 mon('Aerodactyl','Rock/Flying',7,4,'Pressure',"Opposing attacks that would hit it cost 1 more energy.",
  a('Stone Edge','Rock',4,'melee',1),a('Roar','Normal',0,'roar',2,{x:"Moves an opponent up to 2 spaces along a path you choose."}));
 mon('Porygon2','Normal',11,2,'Analytic','+1 damage against opponents that are currently faster.',
- a('Trick Room','Psychic',0,'self',0,{x:"Flips everyone's speed until the end of the opponent's next turn."}),a('Ice Beam','Ice',3,'line',3));
+ a('Trick Room','Psychic',0,'self',0,{x:"Slow Pokémon become fast and fast ones become slow, on both teams: 1 speed becomes 4, 2 becomes 3, 3 becomes 2 and 4 becomes 1. Lasts for the rest of this turn and all of your opponent's next turn. Other speed boosts and drops apply after the swap. Using it while it's active ends it."}),a('Ice Beam','Ice',3,'line',3));
 mon('Marowak','Ground',9,2,'Lightning Rod','Electric attacks aimed at teammates within 2 hit Marowak instead.',
  a('Bonemerang','Ground',2,'all',3,{dt:'2, then 2',free:1,x:'Hits every opponent in the line, then again at the start of your next turn.'}),a('Retaliate','Normal',3,'melee',1,{dt:'3 or 6',x:"6 damage if one of your Pokémon was knocked out on the opponent's last turn."}));
 mon('Umbreon','Dark',13,2,'Synchronize','An opponent that gives it a status gets the same one.',
@@ -172,8 +172,8 @@ function newGame(teams,orders,first=0){setBoard(N,first); // orders: tile for ea
 }
 function clone(S,sim){const C=Object.assign({},S,{energy:S.energy.slice(),drain:S.drain.slice(),ko:S.ko.slice(),units:S.units.map(u=>{const c=new Unit(u);c.used=u.used.slice();return c}),
   spikes:S.spikes.map(o=>Object.assign({},o)),fs:S.fs.map(o=>Object.assign({},o,{seen:o.seen.slice()})),boom:S.boom.slice(),wish:S.wish.slice(),ev:sim?null:[],log:sim?null:S.log.slice()});return C}
-/* What one side can know: the other side's unseen spikes and Future Sight are removed. */
-function view(S,side){const C=clone(S,true);C.spikes=C.spikes.filter(p=>p.side===side||p.seen);C.fs=C.fs.filter(f=>f.side===side||f.seen.length).map(f=>f.side===side?f:Object.assign({},f,{tiles:f.seen}));return C}
+/* What one side can know (fsOn: a Future Sight is on its way, but not where): the other side's unseen spikes and Future Sight tiles are removed. */
+function view(S,side){const C=clone(S,true);C.fsOn=S.fs.map(f=>({by:f.by,side:f.side,T:f.T}));C.spikes=C.spikes.filter(p=>p.side===side||p.seen);C.fs=C.fs.filter(f=>f.side===side||f.seen.length).map(f=>f.side===side?f:Object.assign({},f,{tiles:f.seen}));return C}
 const log=(S,m)=>{if(S.log)S.log.push(m)};
 const ev=(S,e)=>{if(S.ev)S.ev.push(e)};
 const get=(S,id)=>{const u=S.units[id];return u&&u.id===id?u:S.units.find(u=>u.id===id)};
@@ -202,10 +202,20 @@ function canPass(S,u){
   return has(u,'Ground')&&!alive(S,1-u.side,'Tangela');
 }
 const trapped=(S,u)=>!floats(u)&&foes(S,u.side).some(f=>f.k==='Dugtrio'&&dist(f.t,u.t)===1);
+/* A player walks one tile at a time. S.step is the walk still under way: it ends when it attacks or anyone else acts. */
+const going=(S,u)=>!!S.step&&S.step.id===u.id&&S.step.left>0&&u.side===S.turn;
+const span=(S,u)=>going(S,u)?S.step.left:u.bonus||speedInfo(S,u).sp;
+/* The tiles one tap can reach: the ones next to it, and the first free one past pieces it can pass when there is no way around as short. */
+function steps(S,u){
+  const R={};if(whyNoMove(S,u))return R;const max=span(S,u),pass=canPass(S,u),free={};
+  let F=[u.t];for(let n=1;n<=max;n++){const N=[];for(const t of F)for(const d of D4){const q=step(t,d);if(q<0||free[q]||q===u.t||!empty(S,q))continue;free[q]=n;N.push(q)}F=N}
+  for(const t in free)if(free[t]===1)R[t]=[+t];
+  if(pass){let G=[[]];const seen=new Set([u.t]);for(let n=1;n<=max;n++){const N=[];for(const p of G)for(const d of D4){const q=step(p.length?p[p.length-1]:u.t,d);if(q<0||seen.has(q))continue;const np=p.concat(q);if(empty(S,q)){if(n>1&&!R[q]&&!(free[q]<=n))R[q]=np}else{seen.add(q);N.push(np)}}G=N}}
+  return R}
 function whyNoMove(S,u){
   if(!on(u)||u.side!==S.turn)return'Not available';
   if(u.st==='slp')return'Asleep';if(u.lockT===S.T)return u.lockWhy||"Can't act this turn";
-  if(u.rootT===S.T)return'Held in place';if(trapped(S,u))return'Trapped by Dugtrio';
+  if(going(S,u))return'';if(u.rootT===S.T)return'Held in place';if(trapped(S,u))return'Trapped by Dugtrio';
   if(u.bonus)return'';
   if(u.moved)return'Already moved';if(u.used.length)return'Already attacked';
   const i=speedInfo(S,u);if(!i.sp)return'Speed is 0';if(S.energy[u.side]<i.cost)return'Not enough energy';return'';
@@ -213,7 +223,7 @@ function whyNoMove(S,u){
 /* Tiles this Pokémon can reach: {tile: path}. Paths avoid spikes the side knows about when it can. */
 function moves(S,u){
   if(whyNoMove(S,u))return{};
-  const max=u.bonus||speedInfo(S,u).sp,pass=canPass(S,u),R={};
+  const max=span(S,u),pass=canPass(S,u),R={};
   const bad=new Set(floats(u)?[]:S.spikes.filter(p=>p.side!==u.side&&p.seen).map(p=>p.t));
   for(const avoid of[true,false]){
     let F=[[u.t]],seen=new Set([u.t]);
@@ -226,7 +236,7 @@ function moves(S,u){
   return R;
 }
 function legalPath(S,u,path){
-  if(whyNoMove(S,u)||!path.length||path.length>(u.bonus||speedInfo(S,u).sp))return false;
+  if(whyNoMove(S,u)||!path.length||path.length>span(S,u))return false;
   const pass=canPass(S,u);let c=u.t;
   for(let i=0;i<path.length;i++){if(path[i]<0||dist(c,path[i])!==1)return false;c=path[i];if(!empty(S,c)&&!(pass&&c!==u.t&&i<path.length-1))return false}
   return true;
@@ -242,12 +252,13 @@ function enter(S,u,t){ // walks, is pushed, or lands on t; spikes only hurt the 
     }else{S.spikes=S.spikes.filter(q=>q!==p);S.hid=1;log(S,nm(u)+' stepped on a spike.');if(u.k!=='Alakazam')hurt(S,u,2,null)}
     if(!on(u))return}
 }
-function doMove(S,id,path){
+function doMove(S,id,path,o={}){
   const u=get(S,id);if(!legalPath(S,u,path))return false;
-  const from=u.t;S.hid=0;
-  if(u.bonus){u.bonus=0}else{S.energy[u.side]-=speedInfo(S,u).cost;u.moved=1}
-  for(const t of path){enter(S,u,t);if(!on(u))break}
+  const go=going(S,u),from=go?S.step.from:u.t,left=span(S,u)-path.length;S.hid=0;
+  if(go);else if(u.bonus){u.bonus=0}else{S.energy[u.side]-=speedInfo(S,u).cost;u.moved=1}
+  for(const t of path){enter(S,u,t);if(!on(u))break;if(u.k==='Noctowl')reveal(S)}
   if(!u.used.length)u.mv=dist(from,u.t);
+  S.step=o.step&&left>0&&on(u)?{id,left,from}:null;
   if(on(u)&&u.purT===S.T){u.purT=-1;log(S,'Pursuit catches '+nm(u)+'.');hurt(S,u,2,null)}
   reveal(S);check(S);return true;
 }
@@ -303,7 +314,7 @@ function calc(S,u,g,q,o={}){
   }
   d+=typeMod(S,q.t,u,g);if(q.n==='Freeze-Dry'&&!g.totem&&has(g,'Water'))d+=2;
   if(!o.remote){
-    if(u.st==='brn'&&u.k!=='Heracross')d-=2;
+    if(u.st==='brn'&&u.k!=='Heracross'&&!g.totem)d-=2;
     if(!ign){if(u.featT===S.T)d-=3;if(foes(S,u.side).some(f=>f.k==='Hitmontop'&&dist(f.t,u.t)<=2)&&g.side!==u.side)d--}
   }
   if(!g.totem){
@@ -491,7 +502,7 @@ function doAttack(S,id,i,pk,o={}){
   const u=get(S,id),q=P[u.k].atk[i];if(S.win!==null||whyNoAttack(S,u,i))return false;
   for(let n=0;n<=pk.length;n++){const c=next(S,u,i,pk.slice(0,n));if(n===pk.length){if(c&&!c.optional)return false}else if(!c||!c.tiles.includes(pk[n]))return false}
   const c=cost(S,u,i,pk,o.solar);if(S.energy[u.side]<c)return false;
-  S.hid=0;const V=victims(S,u,i,pk),me=u.side,wasLoaded=LOADED(S,u);
+  S.hid=0;S.step=null;const V=victims(S,u,i,pk),me=u.side,wasLoaded=LOADED(S,u);
   S.energy[me]-=c;u.used.push(i);u.last=i;u.atkT=S.T;
   log(S,nm(u)+' used '+q.n+(q.s==='spikes'||q.s==='future'?' somewhere nearby.':'.'));ev(S,{k:'a',t:u.t,m:q.n,to:V.map(g=>g.t),ty:q.t});
   const O={i,help:u.helpT===S.T,flash:u.flashT>=S.T,solar:!!o.solar&&u.k==='Sunflora'};
@@ -562,7 +573,7 @@ function bounceChoices(S,u,pk){
   if(!pk.length)return from.filter(f=>to(f.st).length).map(f=>f.t);
   const f=pieceAt(S,pk[0]);return f&&f.st?to(f.st).map(g=>g.t):[]}
 function doBounce(S,id,pk){const u=get(S,id),c=bounceChoices(S,u,[]);if(!c||!c.includes(pk[0])||!bounceChoices(S,u,[pk[0]]).includes(pk[1]))return false;
-  S.hid=0;const f=pieceAt(S,pk[0]),g=pieceAt(S,pk[1]),st=f.st;S.energy[u.side]--;u.mbT=S.T;f.st=null;log(S,nm(u)+' used Magic Bounce.');status(S,g,st,u);check(S);return true}
+  S.hid=0;S.step=null;const f=pieceAt(S,pk[0]),g=pieceAt(S,pk[1]),st=f.st;S.energy[u.side]--;u.mbT=S.T;f.st=null;log(S,nm(u)+' used Magic Bounce.');status(S,g,st,u);check(S);return true}
 
 function reveal(S){for(const n of S.units)if(n.k==='Lapras'&&n.st&&on(n)&&wet(S,n)){n.st=null;ev(S,{k:'t',t:n.t,m:'Cured'});log(S,nm(n)+' was cured by Hydration.')}
   for(const n of S.units)if(n.k==='Noctowl'&&on(n)){
@@ -587,7 +598,7 @@ function begin(S){
   reveal(S);check(S);
 }
 function endTurn(S){
-  if(S.win!==null)return;const s=S.turn,T=S.T;S.hid=0;
+  if(S.win!==null)return;const s=S.turn,T=S.T;S.hid=0;S.step=null;
   for(const y of team(S,s))if(y.k==='Tyranitar')for(const g of S.units)
     if(on(g)&&!g.totem&&g!==y&&dist(g.t,y.t)<=2&&!has(g,'Rock')&&!has(g,'Ground')&&!has(g,'Steel')&&g.k!=='Forretress'&&g.k!=='Alakazam'){log(S,'Sand hits '+nm(g)+'.');hurt(S,g,1,null)}
   for(const u of team(S,s)){
@@ -624,7 +635,7 @@ function evaluate(S,me){
     if(s!==me){if(u.slowT===S.T+1)w-=(()=>{const c=new Unit(u);c.slowT=-1;return speedInfo(S,c).sp})()<2?1.2:.5;if(u.rootT===S.T+1)w-=1.1;if(u.tauT>S.T)w-=['Clefable','Mr. Mime','Togetic','Politoed','Butterfree','Venusaur','Tangela','Porygon2','Espeon','Hypno'].includes(u.k)?2.6:.2;
       if(u.featT===S.T+1)w-=PW[u.k]>3?1.8:1;if(u.dbT>S.T){const A=P[u.k].atk,p=z=>z.dmg?Math.max(z.d,2):1.2;w-=Math.min(3.2,(.5+.45*Math.max(0,p(A[u.dbI])-p(A[1-u.dbI])))*(.55+.15*Math.min(3,Math.ceil((u.dbT-S.T)/2))))}if(u.encT>S.T&&u.last!==undefined){const A=P[u.k].atk,p=z=>z.dmg?z.d:0,l=A[u.last];w-=Math.min(3.2,(.5+.45*Math.max(0,p(A[1-u.last])-p(l)))*(.55+.15*Math.min(3,Math.ceil((u.encT-S.T)/2))))}if(u.perT)w-=(u.hp+6)*.55;if(u.purT===S.T+1)w-=.7}
     return w};
-  const threat=(u,list)=>{const ds=[];for(const f of list){if(f.st==='slp'||f.lockT===S.T+1)continue;const i=speedInfo(S,f);const mvs=f.rootT===S.T+1?0:i.sp;if(dist(f.t,u.t)<=mvs+RD[f.k])ds.push(Math.max(1,PW[f.k]+(u.totem?0:typeMod(S,MT[f.k],f,u))-(f.st==='brn'?2:0)-(u.refT>S.T?2:0)-(u.wgT>S.T?1:0)-(f.featT===S.T+1?3:0)))}
+  const threat=(u,list)=>{const ds=[];for(const f of list){if(f.st==='slp'||f.lockT===S.T+1)continue;const i=speedInfo(S,f);const mvs=f.rootT===S.T+1?0:i.sp;if(dist(f.t,u.t)<=mvs+RD[f.k])ds.push(Math.max(1,PW[f.k]+(u.totem?0:typeMod(S,MT[f.k],f,u))-(f.st==='brn'&&!u.totem?2:0)-(u.refT>S.T?2:0)-(u.wgT>S.T?1:0)-(f.featT===S.T+1?3:0)))}
     ds.sort((p,q)=>q-p);return ds.slice(0,3).reduce((p,q)=>p+q,0)};
   for(const g of S.units)if(g.perBy!==undefined&&g.side!==me&&!g.out)v-=(get(S,g.perBy).hp+6)*.5;
   for(const u of mine){if(u.perT)v-=(u.hp+6)*.45;v+=worth(u,me);const t=u.guardT===S.T+1?0:threat(u,opp);v-=(t>=u.hp?(u.hp+6)*.2:t*.12)/bold*W.thr;
@@ -717,6 +728,6 @@ function danger(v,id,tiles){const R={};
       for(const z in M){g.t=+z;g.mv=dist(from,g.t);if(hit()){R[t].push({id:g.id,now:0});break}}
       g.t=from;g.moved=0;g.mv=mv;S.energy[g.side]=e}}
   return R}
-root.E={sleepBlocked,danger,planEasy,P,CHART,NM,TOT,D4,X,Y,at,dist,near,step,dirOf,on,has,nm,newGame,clone,view,get,pieceAt,team,foes,empty,speedInfo,moves,legalPath,whyNoMove,doMove,next,whyNoAttack,victims,cost,doAttack,bounceChoices,doBounce,endTurn,setBoard,size,aiStep,act,greedy,planTurn,aiOrder,areaTiles,typeMod,calc,status,evaluate,floats,LOADED};
+root.E={steps,span,going,sleepBlocked,danger,planEasy,P,CHART,NM,TOT,D4,X,Y,at,dist,near,step,dirOf,on,has,nm,newGame,clone,view,get,pieceAt,team,foes,empty,speedInfo,moves,legalPath,whyNoMove,doMove,next,whyNoAttack,victims,cost,doAttack,bounceChoices,doBounce,endTurn,setBoard,size,aiStep,act,greedy,planTurn,aiOrder,areaTiles,typeMod,calc,status,evaluate,floats,LOADED};
 if(typeof module!=='undefined')module.exports=root.E;
 })(typeof window!=='undefined'?window:globalThis);

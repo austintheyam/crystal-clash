@@ -143,7 +143,7 @@ button.ty{position:relative;z-index:2;min-height:0;box-shadow:inset 0 -3px #0004
 .gs{width:22px;height:22px;vertical-align:-3px;margin-left:7px}.gp .gs{width:30px;height:30px;margin:0 4px 0 0;vertical-align:-8px}.gp{margin:0;font-weight:800}
 #tiles .dz::before{content:"";position:absolute;inset:3px;border:2px solid #ff3a2c9c;border-radius:9%;pointer-events:none}#tiles .dn::before{border-color:#ff2d20;background:#ff2d2038}
 .u.thr .tok.pic,.u.thr .tok:not(.pic){filter:drop-shadow(0 0 1px #ff2d20) drop-shadow(0 0 5px #ff2d20) drop-shadow(0 0 2px #ff2d20)}
-.u .n{z-index:7}.fxb{position:absolute;right:-5%;top:-5%;width:62%;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc(50% - 1px);align-content:start;direction:rtl;gap:1px;z-index:6;pointer-events:none}.fxi{position:relative;display:inline-block;width:22px;aspect-ratio:1;padding:3px;color:#fff;background:#1d7a43;border:2px solid #10142c;font-style:normal;line-height:0;flex:none}.fxb .fxi{width:100%;padding:8%;border-width:1.5px}.fxi svg{width:100%;height:100%;display:block}.fxi.bd{background:#c02a2f}.fxi.wish{background:#f5c531;color:#5e3b00}
+.u .n{z-index:7}.fxb{position:absolute;right:-5%;top:-5%;width:62%;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:calc(50% - 1px);align-content:start;direction:rtl;gap:1px;z-index:6;pointer-events:none}.fxi{position:relative;display:inline-block;width:22px;aspect-ratio:1;padding:3px;color:#fff;background:#1d7a43;border:2px solid #10142c;font-style:normal;line-height:0;flex:none}.fxb .fxi{width:100%;padding:8%;border-width:1.5px}.fxi svg{width:100%;height:100%;display:block}.fxi.bd{background:#c02a2f}.fxi.psy{background:#c2347a}.fxi.wish{background:#f5c531;color:#5e3b00}
 .fxi b{position:absolute;right:-5px;bottom:-5px;font:800 11px/1 Nunito,sans-serif;background:#10142c;color:#fff;padding:1px 2px}.fxi.more{background:#10142c;font:800 12px/1 Nunito,sans-serif;display:grid;place-items:center}.fxb .fxi{direction:ltr}.fxb .wish{animation:wish 1.1s infinite alternate ease-in-out}@keyframes wish{to{transform:translateY(-3px);box-shadow:0 0 8px 2px #ffe680}}@media(prefers-reduced-motion:reduce){.fxb .wish{animation:none}}
 .fxs{list-style:none!important;padding:0!important;display:grid;gap:7px}.fxs li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center}.fxs .sb{font:800 12px/1.5 Nunito,sans-serif;color:#fff;background:var(--c);text-align:center}.key{display:inline-flex;align-items:center;gap:5px;margin:3px 8px 3px 0}.key .fxi{width:20px}
 .tag{font-size:17px;padding:1px 7px;background:#4a3f9e;color:#fff;white-space:nowrap}.tag.bd{background:#c02a2f}.tag em{font-style:normal}@media(max-width:560px){.tag em{display:none}.fxb{width:72%;right:-7%;top:-7%}.fxb .fxi{padding:5%;border-width:1px}.fxb .fxi b{font-size:9px;right:-3px;bottom:-4px;padding:0 1px}.fxb .fxi.more{font-size:10px}}
@@ -152,6 +152,9 @@ button.ty{position:relative;z-index:2;min-height:0;box-shadow:inset 0 -3px #0004
 #tiles .gone::before{content:"";position:absolute;inset:3px;border:3px dashed #fffd;pointer-events:none;background:repeating-linear-gradient(45deg,#10142c4d 0 6px,#10142c24 6px 13px)}
 #nnote{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;width:max-content;max-width:92vw;padding:10px 16px;background:#8e1f2b;color:#fff;font-weight:800;box-shadow:0 0 0 3px #10142c}#nnote.ok{background:#1d7a43}#nnote[hidden]{display:none}
 .code{font:400 clamp(44px,14vw,76px)/1 "Press Start 2P","Jersey 10",monospace;text-align:center;padding:12px 0;letter-spacing:.06em}.wait{text-align:center;justify-items:center}.url{overflow-wrap:anywhere;font-size:15px;user-select:all}.fld{display:grid;gap:6px;font:400 25px/1.1 "Jersey 10",Nunito,sans-serif}.fld input,.join input{font:800 18px Nunito,sans-serif;padding:10px 12px;min-height:48px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);width:100%}.join{flex-wrap:nowrap}.join input{text-transform:uppercase;letter-spacing:.3em;font-size:26px;max-width:180px}.join .big{margin:0}.set h3{font-size:32px}.set>p{margin:0}#nerr:empty{display:none}#nerr{margin:0;padding:10px 14px;background:#8e1f2b;color:#fff;font-weight:800}
+.cnt{display:flex;flex-wrap:wrap;gap:6px}.cnt em{font-style:normal;font-weight:800;padding:2px 10px}.card.on em,.card.b0 em,.cnt .t0{background:#ffc929;color:#10142c}.card.foe em,.card.b1 em,.cnt .t1{background:#566a8f;color:#fff}.card em{border-radius:0;padding:1px 10px}
+.card.gone.b0,.card.gone.b1{opacity:1}.card.b0>:not(em),.card.b1>:not(em){opacity:.4}.card.foe{box-shadow:0 0 0 5px light-dark(#8395b5,#dfe5ee),0 0 0 8px var(--ink)}
+.far::after{content:"";position:absolute;inset:42%;border-radius:50%;background:#ffffffb0;box-shadow:0 0 0 2px #1f61c966}
 /* title screen */
 #app.home{max-width:none;padding:0}.title{position:relative;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;padding:clamp(22px,6vh,64px) 20px 3vh}
 #scene{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.tin,.cast{position:relative}.tin{width:min(100%,470px);display:grid;gap:clamp(18px,3.6vh,34px)}
@@ -175,14 +178,14 @@ button.ty{position:relative;z-index:2;min-height:0;box-shadow:inset 0 -3px #0004
 @media(max-width:560px){.opt{grid-template-columns:1fr}.set{padding:20px}.panel{padding:16px}}
 </style>
 <dialog id="dlg"></dialog>
-<script src="relay.js?v=12282117"></script>
-<script src="engine.js?v=12282117"></script>
-<script src="fx.js?v=12282117"></script>
-<script src="pics.js?v=12282117"></script>
-<script src="turf.js?v=12282117"></script>
-<script src="scene.js?v=12282117"></script>
-<script src="shapes.js?v=12282117"></script>
-<script src="camp_data.js?v=12282117"></script>
-<script src="guides.js?v=12282117"></script>
-<script src="game.js?v=12282117"></script>
+<script src="relay.js?v=12291256"></script>
+<script src="engine.js?v=12291256"></script>
+<script src="fx.js?v=12291256"></script>
+<script src="pics.js?v=12291256"></script>
+<script src="turf.js?v=12291256"></script>
+<script src="scene.js?v=12291256"></script>
+<script src="shapes.js?v=12291256"></script>
+<script src="camp_data.js?v=12291256"></script>
+<script src="guides.js?v=12291256"></script>
+<script src="game.js?v=12291256"></script>
 </body></html>
