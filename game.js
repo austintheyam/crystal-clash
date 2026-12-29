@@ -346,11 +346,11 @@ async function cpuTurn(){const my=run,easy=(G.mode==='camp'?CP&&CP.lv:G.lv)==='e
 function result(){if(net()&&!G.left)nCommit();if(net()&&$('.res'))return;const w=B.S.win===0,cm=G.mode==='camp',op=cm?CAMP[G.ci]:null,gold=cm&&w&&flawless(B.S);if(cm&&w&&CP&&CP.done===G.ci&&CP.prize===null){if(G.ci===4&&op.n==='Sabrina')CP.ord='old';CP.done++;if(gold&&!CP.stars.includes(op.n))CP.stars.push(op.n);CP.prize=op.role==='Gym leader'?G.ci:null;keepCamp()}if(cm)countBattle(w);const d=document.createElement('div');d.className='res';d.innerHTML=fix(`<h2>${w?(cm?'You beat '+op.n+'!':'You win!'):cm?op.n+' wins':'The CPU wins'}</h2><p>${E.get(B.S,12+(w?1:0)).out?(w?'You shattered '+(net()?'their':'its')+' crystal':(net()?'They':'It')+' shattered your crystal'):(w?(G.left?'The CPU forfeited':'You knocked out the whole team'):G.gave?'You forfeited':'Your whole team was knocked out')} in ${Math.floor(B.S.T/2)+1} round${B.S.T<2?'':'s'}.</p>${gold?`<p class="gp">${GOLD} Star earned: you didn't lose a Pokémon!</p>`:''}<div class="row"><button class="go" id="ra">${cm?(w?'Continue':'Try again'):'Play again'}</button>${cm&&w?'':`<button id="rm">${cm?'Campaign':'Main menu'}</button>`}</div>`);if(G.mode==='tut')scrollTo({top:0,behavior:'smooth'}),d.innerHTML='<h2>Well done!</h2><p>You knocked out the whole team.</p><button class="go" id="ra">Continue</button><span id="rm"></span>';$('#board').querySelector('.res')?.remove();$('#board').append(d);render();
   if($('#rm'))$('#rm').onclick=()=>{if(net())return nBye();G={scr:'menu'};go(cm&&!w?'camp':'menu')};if(net()){$('#ra').textContent='Rematch';$('#ra').insertAdjacentHTML('afterend','<span id="nag"></span>');setTimeout(nAgain)}$('#ra').onclick=()=>{if(net()){nSend({k:'again'});return nAgain()}if(G.mode==='tut'){G={scr:'oak',p:START.length+2};return go('oak')}if(cm){G={scr:'camp'};return w||!CP||CP.done!==op_i(op)?go('camp'):fight()}G={scr:'free'};go('free')}}
 /* ---------- playing a friend online ----------
-   Only where peerjs is loaded (the stand-alone site). Both browsers keep the same official battle, B.C, in which the
+   Only where relay.js is loaded (the stand-alone site). Both browsers keep the same official battle, B.C, in which the
    host is side 0. Each player sees and plays it from their own side: the guest's copy is turned around.
    A turn is sent as a whole when it ends, so Undo never shows on the other screen. Every message is numbered and
    saved, so either player can reload or lose the connection and carry on. */
-const ONLINE=typeof Peer!=='undefined',NV='1',CODE='ABCDEFGHJKLMNPQRSTUVWXYZ',net=()=>G.mode==='net';
+const ONLINE=typeof Peer!=='undefined',NV='2',CODE='ABCDEFGHJKLMNPQRSTUVWXYZ',net=()=>G.mode==='net';
 let M=null,PC=null,CN=null,NMSG='',nTry=0;
 const nClean=n=>String(n||'').replace(/[^\p{L}\p{N} _-]/gu,'').replace(/\s+/g,' ').trim().slice(0,14)||'Player';
 const foeName=()=>M&&M.foe||'your friend',up1=s=>s[0].toUpperCase()+s.slice(1);
@@ -439,16 +439,15 @@ function nWire(c){c.on('open',()=>{if(!M)return c.close();if(CN&&CN!==c&&CN.open
   const lost=()=>{if(CN!==c&&!(M&&M.role&&!CN))return;CN=null;if(!M||!PC)return;if(M.gone)return;if(M.foe)nNote('Lost the connection to '+foeName()+'. Reconnecting…');if(M.role)nDial(2500)};
   c.on('close',lost);c.on('error',lost);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed'){try{c.close()}catch(e){}lost()}})}
 let dialT=0;
-function nDial(ms=0){clearTimeout(dialT);dialT=setTimeout(()=>{if(!M||!M.role||!PC||CN&&CN.open)return;if(PC.disconnected&&!PC.destroyed){PC.reconnect();return nDial(3000)}CN=null;nWire(PC.connect('crystal-clash-'+M.code,{reliable:true}));nDial(9000)},ms)}
-function nOn(){if(PC)return;const opt=window.CC_PEER||{};PC=M.role?new Peer(opt):new Peer('crystal-clash-'+M.code,opt);const p=PC;try{sessionStorage.setItem('cc-live','1')}catch(e){}
-  p.on('open',()=>{if(PC!==p)return;if(M.role)nDial();else if(NMSG.startsWith('Could'))nNote('')});p.on('connection',c=>{if(M&&!M.role)nWire(c)});
-  p.on('disconnected',()=>{if(PC===p&&!p.destroyed)setTimeout(()=>{if(PC===p&&p.disconnected&&!p.destroyed)p.reconnect()},2500)});
+function nDial(ms=0){clearTimeout(dialT);dialT=setTimeout(()=>{if(!M||!M.role||!PC||CN&&CN.open)return;if(PC.disconnected)return nDial(3000);if(CN){const c=CN;CN=null;c.close()}nWire(PC.connect(M.code));nDial(15000)},ms)}
+function nOn(){if(PC)return;PC=M.role?new Peer():new Peer(M.code);const p=PC;try{sessionStorage.setItem('cc-live','1')}catch(e){}
+  p.on('open',()=>{if(PC!==p)return;if(NMSG.startsWith('Could'))nNote('');if(M.role)nDial()});p.on('connection',c=>{if(M&&!M.role)nWire(c)});
   p.on('error',e=>{if(PC!==p||!M)return;const again=ms=>{PC=null;try{p.destroy()}catch(x){}setTimeout(()=>{if(M&&!PC)nOn()},ms)};
     if(e.type==='unavailable-id'){if(!M.foe&&!M.out.length){M.code=nCode();nSave();again(100);if(G.scr==='nwait')SCR.nwait()}else again(3500);return}
-    if(e.type==='peer-unavailable'){if(!M.foe&&++nTry>2)return nStop('No game found with that code. Check it with your friend, and make sure their game is still open.');return nDial(3000)}
+    if(e.type==='peer-unavailable'){if(!M.foe&&++nTry>1)return nStop('No game found with that code. Check it with your friend, and make sure their game is still open.');return nDial(3000)}
     if(e.type==='browser-incompatible')return nStop("This browser can't connect players. Try Chrome, Edge, Firefox or Safari.");
     if(p.destroyed||['network','server-error','socket-error','socket-closed'].includes(e.type)){nNote('Could not reach the connection service. Trying again…');if(p.destroyed)again(4000)}})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M&&PC){if(PC.disconnected&&!PC.destroyed)PC.reconnect();if(M.role&&!(CN&&CN.open))nDial()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&M&&PC){if(M.role&&!(CN&&CN.open))nDial()}});
 const nCode=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(x=>CODE[x%24]).join('');
 function nBegin(role,code,name,set){nOff();name=nClean(name);try{localStorage.setItem('cc-name',name)}catch(e){}M={code,role,name,tok:[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16)).join(''),ftok:null,foe:'',no:1,out:[],inn:[],rec:[],team:null,set};nTry=0;nSave();nOn();G={};go('nwait')}
 function nResume(){if(!M)M=nLoad();if(!M)return go('net');nTry=0;nOn();if(!CN&&M.foe)nNote('Reconnecting to '+foeName()+'…');G={};nShow()}
