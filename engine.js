@@ -73,7 +73,7 @@ mon('Machamp','Fighting',11,2,'No Guard','Attacks by and against it ignore anyth
 mon('Dragonite','Dragon/Flying',10,2,'Multiscale','Takes 2 less damage from attacks while at full HP.',
  a('Dragon Claw','Dragon',4,'melee',1),a('Dragon Dance','Dragon',0,'self',0,{x:'On its next turn only, Dragonite has +2 speed and its attack does +2 damage.'}));
 mon('Misdreavus','Ghost',9,3,'Levitate','Immune to Ground attacks and Arena Trap, and can move over other pieces.',
- a('Perish Song','Normal',0,'within',2,{x:"At the end of the target's third turn, both are knocked out, unless Misdreavus goes first."}),a('Hex','Ghost',3,'within',2,{x:'+2 damage if the target has a status.'}));
+ a('Perish Song','Normal',0,'within',2,{x:"At the end of the target's third turn, both are knocked out, unless Misdreavus is KO'd first."}),a('Hex','Ghost',3,'within',2,{x:'+2 damage if the target has a status.'}));
 mon('Forretress','Bug/Steel',11,1,'Overcoat','Immune to anything that hits an area.',
  a('Gyro Ball','Steel',0,'melee',1,{dmg:true,v:1,dt:'2 + speed',x:"Damage is 2 plus the target's current speed."}),a('Toxic Spikes','Poison',0,'spikes',2,{x:'Places 2 hidden spikes, up to 4 on the board. Each poisons an opponent that enters, then disappears.'}));
 mon('Nidoking','Poison/Ground',11,2,'Poison Point','Poisons any opponent that attacks it while adjacent.',
@@ -159,14 +159,14 @@ const nm=u=>u.totem?(u.side?"CPU's crystal":'Your crystal'):(u.side?"CPU's ":'Yo
 
 /* ---------- state ---------- */
 /* Every piece has the same fields in the same order, which keeps copying fast. */
-function Unit(o){this.id=o.id;this.dbT=o.dbT;this.dbI=o.dbI;this.waT=o.waT;this.ddT=o.ddT;this.wgT=o.wgT;this.roT=o.roT;this.roN=o.roN;this.k=o.k;this.side=o.side;this.t=o.t;this.hp=o.hp;this.max=o.max;this.totem=o.totem;this.st=o.st;this.used=o.used;this.moved=o.moved;this.mv=o.mv;this.atkT=o.atkT;this.bonus=o.bonus;this.crT=o.crT;this.dealtT=o.dealtT;this.dis=o.dis;this.encT=o.encT;this.featT=o.featT;this.flashT=o.flashT;this.fwT=o.fwT;this.guardT=o.guardT;this.helpT=o.helpT;this.hurtT=o.hurtT;this.last=o.last;this.loadT=o.loadT;this.lockT=o.lockT;this.lockWhy=o.lockWhy;this.mbT=o.mbT;this.noSlp=o.noSlp;this.out=o.out;this.perBy=o.perBy;this.perT=o.perT;this.purT=o.purT;this.refT=o.refT;this.rootT=o.rootT;this.slowN=o.slowN;this.slowT=o.slowT;this.spit=o.spit;this.sw=o.sw;this.swBy=o.swBy;this.tauT=o.tauT;this.wakeT=o.wakeT;this.seen=o.seen;this.angT=o.angT;this.loT=o.loT;this.moxT=o.moxT;}
+function Unit(o){this.id=o.id;this.dbT=o.dbT;this.dbI=o.dbI;this.waT=o.waT;this.ddT=o.ddT;this.wgT=o.wgT;this.roT=o.roT;this.roN=o.roN;this.k=o.k;this.side=o.side;this.t=o.t;this.hp=o.hp;this.max=o.max;this.totem=o.totem;this.st=o.st;this.used=o.used;this.moved=o.moved;this.mv=o.mv;this.atkT=o.atkT;this.bonus=o.bonus;this.crT=o.crT;this.dealtT=o.dealtT;this.dis=o.dis;this.encT=o.encT;this.featT=o.featT;this.flashT=o.flashT;this.fwT=o.fwT;this.guardT=o.guardT;this.helpT=o.helpT;this.hurtT=o.hurtT;this.last=o.last;this.loadT=o.loadT;this.lockT=o.lockT;this.lockWhy=o.lockWhy;this.mbT=o.mbT;this.noSlp=o.noSlp;this.out=o.out;this.perBy=o.perBy;this.perT=o.perT;this.purT=o.purT;this.refT=o.refT;this.rootT=o.rootT;this.slowN=o.slowN;this.slowT=o.slowT;this.spit=o.spit;this.sw=o.sw;this.swBy=o.swBy;this.tauT=o.tauT;this.wakeT=o.wakeT;this.seen=o.seen;this.angT=o.angT;this.loT=o.loT;this.moxT=o.moxT;this.item=o.item;this.itT=o.itT;}
 const TOT=[59,3]; // whoever goes first has theirs left of centre, the other right of centre, so they share a column
 /* Board size: 8, or 9 with nobody allowed to start on a corner. Totems stand in the middle of each back row. */
 function setBoard(n,first=0){N=n;ALL=[...Array(n*n).keys()];const x=first?n>>1:(n-1)>>1;TOT[0]=n*(n-1)+x;TOT[1]=x}
 const size=()=>N;
-function newGame(teams,orders,first=0){setBoard(N,first); // orders: tile for each unit
+function newGame(teams,orders,first=0,items){setBoard(N,first); // orders: tile for each unit
   const S={N,T:0,first,turn:first,energy:[0,0],units:[],spikes:[],fs:[],boom:[],wish:[],ko:[-9,-9],drain:[0,0],trick:-1,win:null,log:[],ev:[],sid:0,rocks:[]};
-  teams.forEach((tm,s)=>tm.forEach((k,i)=>S.units.push(new Unit({id:S.units.length,k,side:s,t:orders[s][i],hp:P[k].hp,max:P[k].hp,st:null,used:[],moved:0,mv:0}))));
+  teams.forEach((tm,s)=>tm.forEach((k,i)=>S.units.push(new Unit({id:S.units.length,k,side:s,t:orders[s][i],hp:P[k].hp,max:P[k].hp,st:null,used:[],moved:0,mv:0,item:items&&items[s]&&items[s][i]||undefined}))));
   for(const s of[0,1])S.units.push(new Unit({id:12+s,k:'Totem',totem:1,side:s,t:TOT[s],hp:16,max:16,st:null,used:[]}));
   begin(S);return S;
 }
@@ -185,14 +185,44 @@ const team=(S,s)=>S.units.filter(u=>u.side===s&&!u.totem&&on(u));
 const foes=(S,s)=>S.units.filter(u=>u.side!==s&&on(u));
 const alive=(S,s,k)=>S.units.some(u=>u.side===s&&u.k===k&&on(u));
 
+/* ---------- held items ----------
+   Only in tournaments that allow them. Everyone can see them. A gem's code carries its type, like gemFire. */
+const ITEMS={claw:['Quick Claw','+1 speed for one turn. Used up when the holder moves past its normal speed.'],
+band:['Choice Band','Attacks do +1 damage, but the holder can only use the first attack it uses for the rest of the battle.'],
+scarf:['Choice Scarf','+1 speed, but the holder can only use the first attack it uses for the rest of the battle.'],
+life:['Life Orb','Once per turn, an attack does +1 damage and the holder takes 1 damage.'],
+belt:['Expert Belt','Attacks that hit a weakness do +1 damage.'],
+gem:['Type Gem',"The holder's first attack of that type does +1 damage. Then used up."],
+scope:['Scope Lens','+1 range on an attack that goes in a straight line. Used up when it reaches the extra tile. Bonemerang gets it on the throw and the return.'],
+sash:['Focus Sash',"At full HP, the holder can't take more than 2 damage from an attack. Used up when it helps."],
+vest:['Assault Vest',"Takes 1 less damage from attacks by opponents that aren't adjacent, but the holder can only use attacks that do damage."],
+sitrus:['Sitrus Berry','Heals 2 HP the first time the holder drops below half of its HP.'],
+bell:['Shell Bell',"Once per turn, heals 1 HP when the holder's attack does damage."],
+sludge:['Black Sludge','At the end of your turn, a Poison type heals 1 HP. Any other holder loses 1 HP.'],
+coin:['Amulet Coin','Once per turn, gives you 1 energy after the holder attacks.'],
+lum:['Lum Berry',"Cures the holder's first status right away."],
+herb:['Mental Herb','Blocks the first Taunt, Encore, Disable or Cursed Body. Then used up.'],
+shed:['Shed Shell',"The holder's speed can't be lowered, and Arena Trap, Whirlpool and Vine Whip can't stop it from moving."],
+balloon:['Air Balloon',"Ground attacks and spikes can't hurt the holder. Pops the first time another attack hits it."],
+boots:['Heavy-Duty Boots',"Spikes don't affect the holder, and it can move through boulders."],
+eject:['Eject Button','After an attack hits the holder, it moves to an empty tile adjacent to your crystal. Then used up.']};
+const itemOf=c=>!c?null:c.startsWith('gem')?[c.slice(3)+' Gem',`Its first ${c.slice(3)} attack does +1 damage. Then used up.`]:ITEMS[c];
+/* every item code this Pokémon can hold */
+const itemsFor=k=>Object.keys(ITEMS).flatMap(c=>c==='gem'?[...new Set(P[k].atk.filter(q=>q.dmg&&!q.fixed&&q.t&&!['Super Fang','Guillotine'].includes(q.n)).map(q=>'gem'+q.t))]:[c]);
+/* a team's items: one each, never two the same. Gems of different types are different items. */
+const itemsOk=(tm,L)=>Array.isArray(L)&&L.length===tm.length&&L.every((c,i)=>!c||typeof c==='string'&&itemsFor(tm[i]).includes(c))&&new Set(L.filter(Boolean)).size===L.filter(Boolean).length;
+function spend(S,u,why){log(S,nm(u)+"'s "+itemOf(u.item)[0]+' '+why+'.');ev(S,{k:'t',t:u.t,m:itemOf(u.item)[0]});u.item=undefined}
+const herb=(S,u)=>u.item==='herb'&&(spend(S,u,'blocked it'),true);
+const boots=(S,u,t)=>u.item==='boots'&&rockAt(S,t)&&!pieceAt(S,t)&&!reserved(S,t);
+
 /* ---------- speed and movement ---------- */
 function speedInfo(S,u){
   if(u.totem)return{sp:0,cost:0};
-  let sp=P[u.k].sp;if(S.T<=S.trick)sp=5-sp;
+  let sp=P[u.k].sp;if(S.T<=S.trick)sp=5-sp;if(u.item==='scarf')sp++;
   if(u.k!=='Dodrio'&&alive(S,u.side,'Dodrio'))sp++;
   if(u.waT===S.T)sp+=2;if(u.ddT===S.T)sp+=2;
-  let cost=1;if(u.st==='par'){if(sp>1){sp--;cost=2}else cost=3}
-  if(u.slowT===S.T)sp=Math.max(0,sp-(u.slowN||1));
+  let cost=1;if(u.st==='par'){if(u.item==='shed')cost=2;else if(sp>1){sp--;cost=2}else cost=3}
+  if(u.slowT===S.T&&u.item!=='shed')sp=Math.max(0,sp-(u.slowN||1));
   return{sp,cost};
 }
 const floats=u=>has(u,'Flying')||u.k==='Misdreavus';
@@ -204,21 +234,21 @@ function canPass(S,u){
 const trapped=(S,u)=>!floats(u)&&foes(S,u.side).some(f=>f.k==='Dugtrio'&&dist(f.t,u.t)===1);
 /* A player walks one tile at a time. S.step is the walk still under way: it ends when it attacks or anyone else acts. */
 const going=(S,u)=>!!S.step&&S.step.id===u.id&&S.step.left>0&&u.side===S.turn;
-const span=(S,u)=>going(S,u)?S.step.left:u.bonus||speedInfo(S,u).sp;
+const span=(S,u)=>going(S,u)?S.step.left:u.bonus||speedInfo(S,u).sp+(u.item==='claw'?1:0);
 /* The tiles one tap can reach: the ones next to it, and the first free one past pieces it can pass when there is no way around as short. */
 function steps(S,u){
   const R={};if(whyNoMove(S,u))return R;const max=span(S,u),pass=canPass(S,u),free={};
   let F=[u.t];for(let n=1;n<=max;n++){const N=[];for(const t of F)for(const d of D4){const q=step(t,d);if(q<0||free[q]||q===u.t||!empty(S,q))continue;free[q]=n;N.push(q)}F=N}
   for(const t in free)if(free[t]===1)R[t]=[+t];
-  if(pass){let G=[[]];const seen=new Set([u.t]);for(let n=1;n<=max;n++){const N=[];for(const p of G)for(const d of D4){const q=step(p.length?p[p.length-1]:u.t,d);if(q<0||seen.has(q))continue;const np=p.concat(q);if(empty(S,q)){if(n>1&&!R[q]&&!(free[q]<=n))R[q]=np}else{seen.add(q);N.push(np)}}G=N}}
+  if(pass||u.item==='boots'&&S.rocks&&S.rocks.length){let G=[[]];const seen=new Set([u.t]);for(let n=1;n<=max;n++){const N=[];for(const p of G)for(const d of D4){const q=step(p.length?p[p.length-1]:u.t,d);if(q<0||seen.has(q))continue;const np=p.concat(q);if(empty(S,q)){if(n>1&&!R[q]&&!(free[q]<=n))R[q]=np}else if(pass||boots(S,u,q)){seen.add(q);N.push(np)}}G=N}}
   return R}
 function whyNoMove(S,u){
   if(!on(u)||u.side!==S.turn)return'Not available';
   if(u.st==='slp')return'Asleep';if(u.lockT===S.T)return u.lockWhy||"Can't act this turn";
-  if(going(S,u))return'';if(u.rootT===S.T)return'Held in place';if(trapped(S,u))return'Trapped by Dugtrio';
+  if(going(S,u))return'';if(u.item==='shed'){}else if(u.rootT===S.T)return'Held in place';else if(trapped(S,u))return'Trapped by Dugtrio';
   if(u.bonus)return'';
   if(u.moved)return'Already moved';if(u.used.length)return'Already attacked';
-  const i=speedInfo(S,u);if(!i.sp)return'Speed is 0';if(S.energy[u.side]<i.cost)return'Not enough energy';return'';
+  const i=speedInfo(S,u);if(!i.sp&&u.item!=='claw')return'Speed is 0';if(S.energy[u.side]<i.cost)return'Not enough energy';return'';
 }
 /* Tiles this Pokémon can reach: {tile: path}. Paths avoid spikes the side knows about when it can. */
 function moves(S,u){
@@ -229,7 +259,7 @@ function moves(S,u){
     let F=[[u.t]],seen=new Set([u.t]);
     for(let n=0;n<max;n++){const N=[];
       for(const path of F)for(const d of D4){const q=step(path[path.length-1],d);
-        if(q<0||seen.has(q)||(avoid&&bad.has(q)))continue;const e=empty(S,q);if(!e&&!pass)continue;
+        if(q<0||seen.has(q)||(avoid&&bad.has(q)))continue;const e=empty(S,q);if(!e&&!pass&&!boots(S,u,q))continue;
         seen.add(q);const np=path.concat(q);N.push(np);if(e&&!R[q])R[q]=np.slice(1)}
       F=N}
     if(!bad.size)break}
@@ -238,11 +268,11 @@ function moves(S,u){
 function legalPath(S,u,path){
   if(whyNoMove(S,u)||!path.length||path.length>span(S,u))return false;
   const pass=canPass(S,u);let c=u.t;
-  for(let i=0;i<path.length;i++){if(path[i]<0||dist(c,path[i])!==1)return false;c=path[i];if(!empty(S,c)&&!(pass&&c!==u.t&&i<path.length-1))return false}
+  for(let i=0;i<path.length;i++){if(path[i]<0||dist(c,path[i])!==1)return false;c=path[i];if(!empty(S,c)&&!((pass||boots(S,u,c))&&c!==u.t&&i<path.length-1))return false}
   return true;
 }
 function enter(S,u,t){ // walks, is pushed, or lands on t; spikes only hurt the other side
-  u.t=t;if(!on(u)||floats(u))return;
+  u.t=t;if(!on(u)||floats(u)||u.item==='boots'||u.item==='balloon')return;
   for(const p of S.spikes.filter(p=>p.t===t&&p.side!==u.side)){
     if(p.kind==='tox'){
       if(has(u,'Steel'))continue;
@@ -254,11 +284,12 @@ function enter(S,u,t){ // walks, is pushed, or lands on t; spikes only hurt the 
 }
 function doMove(S,id,path,o={}){
   const u=get(S,id);if(!legalPath(S,u,path))return false;
-  const go=going(S,u),from=go?S.step.from:u.t,left=span(S,u)-path.length;S.hid=0;
+  const go=going(S,u),from=go?S.step.from:u.t,left=span(S,u)-path.length,nm0=(go?S.step.nm:u.bonus?99:speedInfo(S,u).sp)-path.length;S.hid=0;
   if(go);else if(u.bonus){u.bonus=0}else{S.energy[u.side]-=speedInfo(S,u).cost;u.moved=1}
+  if(nm0<0&&u.item==='claw')spend(S,u,'gave it an extra step');
   for(const t of path){enter(S,u,t);if(!on(u))break;if(u.k==='Noctowl')reveal(S)}
   if(!u.used.length)u.mv=dist(from,u.t);
-  S.step=o.step&&left>0&&on(u)?{id,left,from}:null;
+  S.step=o.step&&left>0&&on(u)?{id,left,from,nm:nm0}:null;
   if(on(u)&&u.purT===S.T){u.purT=-1;log(S,'Pursuit catches '+nm(u)+'.');hurt(S,u,2,null)}
   reveal(S);check(S);return true;
 }
@@ -268,7 +299,7 @@ const TM={};for(const ty in CHART){TM[ty]={};for(const k in P){let m=0;const c=C
 function typeMod(S,ty,u,g){
   if(g.totem||!ty)return 0;
   const mold=u.k==='Pinsir';let m=0;
-  if(ty==='Ground'&&g.k==='Misdreavus'&&!mold)return-3;
+  if(ty==='Ground'&&(g.k==='Misdreavus'&&!mold||g.item==='balloon'))return-3;
   m=TM[ty][g.k];if(m===-3)return m;
   if(m>0&&g.k==='Mr. Mime'&&!mold)m=0;if(m<0&&u.k==='Venomoth')m=0;
 
@@ -293,7 +324,11 @@ function base(S,u,g,q){
   return q.d;
 }
 /* why, when given, collects every step of the sum as [amount, reason] for the battle log. */
-function calc(S,u,g,q,o={},why){
+function calc(S,u,g,q,o={},why){const d=calc0(S,u,g,q,o,why);
+  if(d>2&&sashed(u,g,q)){if(why)why.push([2-d,'Focus Sash']);return 2}return d}
+/* Attacks that ignore anything that reduces them ignore the sash too. */
+const sashed=(u,g,q)=>g.item==='sash'&&g.hp===g.max&&!q.fixed&&!q.pierce&&u.k!=='Butterfree'&&u.k!=='Machamp'&&g.k!=='Machamp';
+function calc0(S,u,g,q,o={},why){
   const mold=u.k==='Pinsir',ng=u.k==='Machamp'||g.k==='Machamp',ign=q.pierce||u.k==='Butterfree'||ng;
   const cap=d=>g.k==='Shuckle'&&!ign&&!mold&&d>3?(why&&why.push([3-d,P.Shuckle.ab]),3):d;
   if(q.fixed)return has(g,'Normal')?0:3;
@@ -312,7 +347,7 @@ function calc(S,u,g,q,o={},why){
     if(u.k==='Arcanine'&&g.dealtT===S.T-1&&!g.totem)add(1,mine(u.k));
     if(u.k==='Porygon2'&&!g.totem&&speedInfo(S,g).sp>speedInfo(S,u).sp)add(1,mine(u.k));
     if(o.help)add(3,'Helping Hand');if(o.flash)add(3,mine('Houndoom'));if(o.solar)add(2,'extra energy');
-    if(g.loT===S.T)add(3,'Lock On');if(g.crT===S.T)add(1,'Crunch');
+    if(g.loT===S.T)add(3,'Lock On');if(u.item==='band')add(1,'Choice Band');if(u.item==='gem'+q.t)add(1,q.t+' Gem');if(u.item==='life'&&u.itT!==S.T&&!o.remote)add(1,'Life Orb');if(u.item==='belt'&&typeMod(S,q.t,u,g)>0)add(1,'Expert Belt');if(g.crT===S.T)add(1,'Crunch');
   }
   const tm=typeMod(S,q.t,u,g);d+=tm;if(why)typeWhy(q.t,g,tm,u,why);if(q.n==='Freeze-Dry'&&!g.totem&&has(g,'Water'))add(2,'Freeze-Dry against Water');
   if(!o.remote){
@@ -321,7 +356,7 @@ function calc(S,u,g,q,o={},why){
   }
   if(!g.totem){
     if(!ign){
-      if(g.refT>=S.T)add(-2,'Reflect');if(g.wgT===S.T&&g.side!==u.side)add(-1,'Steel Wing');if(g.k==='Golem'&&!mold&&g.side!==u.side&&(S.rocks||[]).some(r=>dist(r.t,g.t)===1))add(-1,mine(g.k));
+      if(g.refT>=S.T)add(-2,'Reflect');if(g.item==='vest'&&!adj&&g.side!==u.side)add(-1,'Assault Vest');if(g.wgT===S.T&&g.side!==u.side)add(-1,'Steel Wing');if(g.k==='Golem'&&!mold&&g.side!==u.side&&(S.rocks||[]).some(r=>dist(r.t,g.t)===1))add(-1,mine(g.k));
       if(g.k!=='Clefable'&&team(S,g.side).some(f=>f.k==='Clefable'&&dist(f.t,g.t)===1))add(-1,mine('Clefable'));
       if(!mold){
         if(g.k==='Snorlax'&&(q.t==='Fire'||q.t==='Ice'))add(-2,mine(g.k));
@@ -337,7 +372,7 @@ function calc(S,u,g,q,o={},why){
 }
 /* The type matchup, one line for each of the target's types that matters */
 function typeWhy(ty,g,m,u,why){
-  if(g.totem||!ty)return;const c=CHART[ty];if(m===-3){const t=P[g.k].types.find(t=>c[2].includes(t));why.push([-3,t?t+' immunity':P[g.k].ab]);return}
+  if(g.totem||!ty)return;const c=CHART[ty];if(m===-3){const t=P[g.k].types.find(t=>c[2].includes(t));why.push([-3,t?t+' immunity':g.item==='balloon'&&ty==='Ground'?'Air Balloon':P[g.k].ab]);return}
   let n=0;for(const t of P[g.k].types){if(c[0].includes(t)){n++;why.push([1,t+' weakness'])}if(c[1].includes(t)){n--;why.push([-1,t+' resistance'])}}
   if(n!==m)why.push([m-n,P[m<n?g.k:u.k].ab]);
 }
@@ -348,6 +383,7 @@ function hurt(S,g,d,by,note=''){
   g.hp-=d;g.hurtT=S.T;ev(S,{k:'d',t:g.t,n:d});log(S,nm(g)+' took '+d+' damage'+note+'.');
   if(by&&by.side!==g.side&&!g.totem)by.dealtT=S.T;
   if(g.hp<=0){g.hp=0;ko(S,g);if(by&&by.k==='Gyarados'&&by.side!==g.side&&!g.totem)by.moxT=S.T+2;if(by&&by.k==='Raticate'&&by.side!==g.side&&!g.totem&&on(by)&&S.turn===by.side)by.bonus=Math.max(1,speedInfo(S,by).sp)}
+  if(g.item==='sitrus'&&g.hp>0&&g.hp*2<g.max&&on(g)){spend(S,g,'kicked in');heal(S,g,2)}
   return d;
 }
 function ko(S,u){
@@ -378,10 +414,11 @@ function status(S,g,st,src,noSync){
   g.st=st;if(st==='slp')g.wakeT=g.side===S.turn?S.T+2:S.T+1;
   ev(S,{k:'s',t:g.t,m:NM[st]});log(S,nm(g)+' is '+NM[st]+'.');
   if(g.k==='Umbreon'&&src&&src.side!==g.side&&!noSync)status(S,src,st,null,true);
+  if(g.item==='lum'){spend(S,g,'cured it');g.st=null}
   return true;
 }
 /* HIT counts the targets an attack really reached: not protected, and not immune to its type or by ability. Side effects need that, not damage. */
-let HIT=0;
+let HIT=0,EJECT=null;
 /* One attack landing on one target. Returns damage done. */
 function strike(S,u,g,q,o){
   if(!on(g)||S.win!==null)return 0;
@@ -394,13 +431,13 @@ function strike(S,u,g,q,o){
     if(q.area&&g.k==='Forretress'&&!ign&&!mold){ev(S,{k:'t',t:g.t,m:'No effect'});return 0}
   }
   let d=0;
-  if(q.dmg){const why=S.log?[]:null;d=calc(S,u,g,q,o,why);const note=because(d,why);if(g.k==='Jynx')g.fwT=S.T;
-    if(d)hurt(S,g,d,u,note);else{ev(S,{k:'t',t:g.t,m:'0'});log(S,nm(g)+' took no damage'+note+'.')}}
+  if(q.dmg){const why=S.log?[]:null;const sash=sashed(u,g,q)&&calc0(S,u,g,q,o)>2;d=calc(S,u,g,q,o,why);const note=because(d,why);if(g.k==='Jynx')g.fwT=S.T;
+    if(sash)spend(S,g,'softened the hit');if(d)hurt(S,g,d,u,note);else{ev(S,{k:'t',t:g.t,m:'0'});log(S,nm(g)+' took no damage'+note+'.')}}
   if(d>0&&foe&&g.k==='Primeape')g.angT=S.T+1;if(d>0&&foe&&g.k==='Skarmory')g.waT=S.T+1;
-  const im=!!q.dmg&&typeMod(S,q.t,u,g)===-3;if(!im)HIT++;if(q.st&&!im)status(S,g,q.st,u);
+  const im=!!q.dmg&&typeMod(S,q.t,u,g)===-3;if(!im){HIT++;if(foe&&q.dmg&&g.item==='balloon')spend(S,g,'popped');if(foe&&q.dmg&&!o.remote&&g.item==='eject'&&!EJECT)EJECT=g}if(q.st&&!im)status(S,g,q.st,u);
   if(foe&&!g.totem&&!o.remote){
     if(adj&&!mold&&on(u)){if(g.k==='Electrode')status(S,u,'par',g);if(g.k==='Magcargo')status(S,u,'brn',g);if(g.k==='Nidoking')status(S,u,'psn',g)}
-    if(g.k==='Gengar'&&!mold)u.dis={i:o.i,T:S.T+2};
+    if(g.k==='Gengar'&&!mold&&!herb(S,u))u.dis={i:o.i,T:S.T+2};
     if(u.k==='Sneasel')S.drain[g.side]=2;
   }
   return d;
@@ -415,7 +452,7 @@ function shove(S,u,g,max,dd){
 /* ---------- targeting ----------
    next(S,u,i,picks) returns {tiles,prompt,optional} for the next choice, or null when the attack is fully aimed. */
 function lineTargets(S,u,q,test){
-  const R=[];for(const d of q.d8||q.s==='spear'?D8:D4)for(let n=1;n<=q.r;n++){const t=step(u.t,d,n);if(t<0)break;const g=pieceAt(S,t);
+  const R=[];for(const d of q.d8||q.s==='spear'?D8:D4)for(let n=1;n<=q.r+(u.item==='scope'?1:0);n++){const t=step(u.t,d,n);if(t<0)break;const g=pieceAt(S,t);
     if(g){if(test(g))R.push(t);if(q.s!=='pass')break}else if(q.s!=='pass'&&rockAt(S,t))break}
   return R}
 const helpsAlly=(g,q)=>g.k==='Houndoom'&&q.t==='Fire'||g.k==='Lanturn'&&q.t==='Electric';
@@ -424,7 +461,7 @@ function areaTiles(S,u,q,dir){
   if(q.s==='area')return q.d8?D8.map(d=>step(u.t,d)).filter(t=>t>=0):near(u.t,q.r);
   if(q.s==='diag')return D8.slice(4).map(d=>step(u.t,d)).filter(t=>t>=0);
   const R=[],side=[dir[1],dir[0]];
-  if(q.s==='all'){for(let n=1;n<=q.r;n++){const t=step(u.t,dir,n);if(t<0)break;R.push(t)}return R}
+  if(q.s==='all'){for(let n=1;n<=q.r+(u.item==='scope'?1:0);n++){const t=step(u.t,dir,n);if(t<0)break;R.push(t)}return R}
   for(let n=1;n<=(q.s==='block'?2:1);n++)for(const k of[-1,0,1]){const t=at(X(u.t)+dir[0]*n+side[0]*k,Y(u.t)+dir[1]*n+side[1]*k);if(t>=0)R.push(t)}
   return R}
 function areaHits(S,u,q,tiles){
@@ -475,6 +512,7 @@ function whyNoAttack(S,u,i){
   if(i===undefined)return'';
   const q=P[u.k].atk[i];
   if(u.used.includes(i))return'Already used';
+  if((u.item==='band'||u.item==='scarf')&&u.last!==undefined&&u.last!==i)return'Locked in by '+ITEMS[u.item][0];if(u.item==='vest'&&!q.dmg)return'Assault Vest: only attacks that do damage';
   if(u.dis&&u.dis.T===S.T&&u.dis.i===i)return'Cursed by Gengar';
   if(u.encT>=S.T&&u.last!==undefined&&u.last!==i)return'Encore: must repeat its last attack';
   if(u.dbT>=S.T&&u.dbI===i)return'Disabled';
@@ -518,7 +556,7 @@ function doAttack(S,id,i,pk,o={}){
   log(S,nm(u)+' used '+q.n+(q.s==='spikes'||q.s==='future'?' somewhere nearby.':'.'));ev(S,{k:'a',t:u.t,m:q.n,to:V.map(g=>g.t),ty:q.t});
   const O={i,help:u.helpT===S.T,flash:u.flashT>=S.T,solar:!!o.solar&&u.k==='Sunflora'};
   let tot=0;const each=()=>{for(const g of V)if(g&&on(u)|| g&&q.boom)tot+=strike(S,u,g,q,O)};
-  const g=V[0];HIT=0;
+  const g=V[0],gem=q.dmg&&u.item==='gem'+q.t&&!(q.n==='Skull Bash'&&!wasLoaded),far=u.item==='scope'&&['line','pass','all','spear'].includes(q.s)&&V.some(f=>f&&Math.max(Math.abs(X(f.t)-X(u.t)),Math.abs(Y(f.t)-Y(u.t)))>q.r)||u.item==='scope'&&q.n==='Bonemerang'&&areaTiles(S,u,q,dirOf(u.t,pk[0])).length>q.r;HIT=0;EJECT=null;
   switch(q.n){
     case'Skull Bash':if(!wasLoaded){u.loadT=S.T;u.guardT=S.T+1;log(S,nm(u)+' is loading Skull Bash.')}else{each();u.loadT=-9}break;
     case'Hyper Beam':each();u.lockT=S.T+2;u.lockWhy='Recharging';break;
@@ -556,9 +594,9 @@ function doAttack(S,id,i,pk,o={}){
     case'Extreme Speed':{const d=dirOf(u.t,g.t);while(on(u)&&dist(u.t,g.t)>1)enter(S,u,step(u.t,d));if(on(u))each();break}
     case'Trick Room':S.trick=S.T<=S.trick?-1:S.T+1;log(S,S.trick<0?'Trick Room ended.':'Trick Room: speeds are flipped.');break;
     case'Bonemerang':each();S.boom.push({by:u.id,side:me,T:S.T+2,tiles:areaTiles(S,u,q,dirOf(u.t,pk[0]))});break;
-    case'Taunt':if(shielded(S,g,u))break;g.tauT=S.T+5;ev(S,{k:'t',t:g.t,m:'Taunted'});break;
-    case'Disable':if(g.last===undefined||shielded(S,g,u))break;g.dbT=S.T+5;g.dbI=g.last;ev(S,{k:'t',t:g.t,m:'Disabled'});log(S,nm(g)+" can't use "+P[g.k].atk[g.last].n+'.');break;
-    case'Encore':if(g.last===undefined||shielded(S,g,u))break;g.encT=S.T+5;ev(S,{k:'t',t:g.t,m:'Encore'});break;
+    case'Taunt':if(shielded(S,g,u))break;if(herb(S,g))break;g.tauT=S.T+5;ev(S,{k:'t',t:g.t,m:'Taunted'});break;
+    case'Disable':if(g.last===undefined||shielded(S,g,u))break;if(herb(S,g))break;g.dbT=S.T+5;g.dbI=g.last;ev(S,{k:'t',t:g.t,m:'Disabled'});log(S,nm(g)+" can't use "+P[g.k].atk[g.last].n+'.');break;
+    case'Encore':if(g.last===undefined||shielded(S,g,u))break;if(herb(S,g))break;g.encT=S.T+5;ev(S,{k:'t',t:g.t,m:'Encore'});break;
     case'Feather Dance':if(shielded(S,g,u))break;g.featT=S.T+1;ev(S,{k:'t',t:g.t,m:'Weakened'});break;
     case'Swallow':if(g.totem||shielded(S,g,u))break;g.sw=1;g.swBy=u.id;u.spit={id:g.id,T:S.T+2};log(S,nm(g)+' was swallowed.');break;
     case'Giga Drain':each();if(tot>0)heal(S,u,2);break;
@@ -570,12 +608,20 @@ function doAttack(S,id,i,pk,o={}){
     default:each();
   }
   if(q.slow)for(const f of V)if(on(f)&&!f.totem&&f.side!==me&&f.guardT!==S.T){f.slowN=f.slowT===S.T+1?f.slowN+1:1;f.slowT=S.T+1}
-  if(!q.dmg&&V.length)for(const f of V)if(f&&f.side!==me&&f.k==='Gengar')u.dis={i,T:S.T+2};
+  if(!q.dmg&&V.length)for(const f of V)if(f&&f.side!==me&&f.k==='Gengar'&&!herb(S,u))u.dis={i,T:S.T+2};
+  if(gem&&u.item)spend(S,u,'was used up');
+  if(far)spend(S,u,'reached further');
+  if(u.itT!==S.T){if(u.item==='coin'){u.itT=S.T;S.energy[me]++;log(S,nm(u)+"'s Amulet Coin gave 1 energy.")}
+    else if(tot>0&&on(u)&&u.item==='bell'){u.itT=S.T;heal(S,u,1)}
+    else if(tot>0&&u.item==='life'){u.itT=S.T;if(on(u)&&u.k!=='Alakazam')hurt(S,u,1,null,' (Life Orb)')}}
+  if(EJECT&&on(EJECT)){const c=get(S,12+EJECT.side),t=dist(EJECT.t,c.t)===1?-1:beside(S,EJECT,EJECT.side);if(t>=0){const e=EJECT;spend(S,e,'sent it back to its crystal');enter(S,e,t)}}EJECT=null;
   if(q.dmg){if(O.help)u.helpT=-1;if(O.flash)u.flashT=-1}
   if(u.k==='Venusaur'&&tot>0&&u.hp<=5)heal(S,u,1);
   if(u.k==='Starmie'&&u.st&&V.some(g=>g&&g.side!==me&&g.guardT!==S.T)){u.st=null;log(S,nm(u)+' cured itself.')}
   reveal(S);check(S);return true;
 }
+/* The empty tile adjacent to a side's crystal that is closest to where u stands, or -1. */
+function beside(S,u,s){const c=get(S,12+s);let b=-1,n=99;for(const d of D4){const t=step(c.t,d);if(t>=0&&t!==u.t&&empty(S,t)&&dist(t,u.t)<n){n=dist(t,u.t);b=t}}return b}
 function shielded(S,g,u){if(g.guardT===S.T&&u.k!=='Butterfree'&&u.k!=='Machamp'){ev(S,{k:'t',t:g.t,m:'Protected'});return true}return false}
 function swap(S,u,f){if(!f)return;const t=u.t,z=f.t;u.t=-1;enter(S,f,t);u.t=z;enter(S,u,z);log(S,nm(u)+' and '+f.k+' switched places.')}
 /* Magic Bounce: from tile a (Espeon or a teammate) to enemy tile b */
@@ -616,7 +662,8 @@ function endTurn(S){
   for(const u of team(S,s)){
     if(u.k!=='Alakazam'){if(u.st==='psn'){log(S,'Poison hurts '+nm(u)+'.');hurt(S,u,alive(S,1-s,'Weezing')?2:1,null)}
       else if(u.st==='brn'&&alive(S,1-s,'Ninetales')){log(S,'Burn hurts '+nm(u)+'.');hurt(S,u,1,null)}}
-    if(on(u)&&u.k==='Exeggutor'&&!u.moved)heal(S,u,1)}
+    if(on(u)&&u.k==='Exeggutor'&&!u.moved)heal(S,u,1);
+    if(on(u)&&u.item==='sludge'){if(has(u,'Poison'))heal(S,u,1);else if(u.k!=='Alakazam')hurt(S,u,1,null,' (Black Sludge)')}}
   for(const u of S.units)if(u.perT===T&&u.side===s&&!u.out){const m=get(S,u.perBy);log(S,'Perish Song ends.');ko(S,u);if(m)ko(S,m)}
   for(const f of S.fs.filter(f=>f.T===T)){S.hid=1;log(S,'Future Sight lands.');const u=get(S,f.by);
     for(const t of f.tiles){ev(S,{k:'f',t});const g=pieceAt(S,t);if(g&&g.side!==f.side)strike(S,u,g,P.Espeon.atk[0],{remote:1})}}
@@ -741,6 +788,6 @@ function danger(v,id,tiles){const R={};
       for(const z in M){g.t=+z;g.mv=dist(from,g.t);if(hit()){R[t].push({id:g.id,now:0});break}}
       g.t=from;g.moved=0;g.mv=mv;S.energy[g.side]=e}}
   return R}
-root.E={steps,span,going,sleepBlocked,danger,planEasy,P,CHART,NM,TOT,D4,X,Y,at,dist,near,step,dirOf,on,has,nm,newGame,clone,view,get,pieceAt,team,foes,empty,speedInfo,moves,legalPath,whyNoMove,doMove,next,whyNoAttack,victims,cost,doAttack,bounceChoices,doBounce,endTurn,setBoard,size,aiStep,act,greedy,planTurn,aiOrder,areaTiles,typeMod,calc,status,evaluate,floats,LOADED};
+root.E={steps,span,going,sleepBlocked,danger,planEasy,P,CHART,NM,TOT,D4,X,Y,at,dist,near,step,dirOf,on,has,nm,newGame,clone,view,get,pieceAt,team,foes,empty,speedInfo,moves,legalPath,whyNoMove,doMove,next,whyNoAttack,victims,cost,doAttack,bounceChoices,doBounce,endTurn,setBoard,size,aiStep,act,greedy,planTurn,aiOrder,areaTiles,typeMod,calc,ITEMS,itemOf,itemsFor,itemsOk,status,evaluate,floats,LOADED};
 if(typeof module!=='undefined')module.exports=root.E;
 })(typeof window!=='undefined'?window:globalThis);
