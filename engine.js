@@ -188,24 +188,24 @@ const alive=(S,s,k)=>S.units.some(u=>u.side===s&&u.k===k&&on(u));
 /* ---------- held items ----------
    Only in tournaments that allow them. Everyone can see them. A gem's code carries its type, like gemFire. */
 const ITEMS={claw:['Quick Claw','+1 speed for one turn. Used up when the holder moves past its normal speed.'],
-band:['Choice Band','Attacks do +1 damage, but the holder can only use the first attack it uses for the rest of the battle.'],
-scarf:['Choice Scarf','+1 speed, but the holder can only use the first attack it uses for the rest of the battle.'],
+band:['Choice Band','+1 damage, but the holder is locked into the first attack it uses.'],
+scarf:['Choice Scarf','+1 speed, but the holder is locked into the first attack it uses.'],
 life:['Life Orb','Once per turn, an attack does +1 damage and the holder takes 1 damage.'],
 belt:['Expert Belt','Attacks that hit a weakness do +1 damage.'],
 gem:['Type Gem',"The holder's first attack of that type does +1 damage. Then used up."],
-scope:['Scope Lens','+1 range on an attack that goes in a straight line. Used up when it reaches the extra tile. Bonemerang gets it on the throw and the return.'],
-sash:['Focus Sash',"At full HP, the holder can't take more than 2 damage from an attack. Used up when it helps."],
-vest:['Assault Vest',"Takes 1 less damage from attacks by opponents that aren't adjacent, but the holder can only use attacks that do damage."],
+scope:['Scope Lens','+1 range on a line attack. Used up when it reaches the extra tile.'],
+sash:['Focus Sash',"At full HP, takes at most 2 damage from an attack. Used up when it helps."],
+vest:['Assault Vest',"Takes 1 less damage from attacks that aren't adjacent, but can only use damaging attacks."],
 sitrus:['Sitrus Berry','Heals 2 HP the first time the holder drops below half of its HP.'],
 bell:['Shell Bell',"Once per turn, heals 1 HP when the holder's attack does damage."],
 sludge:['Black Sludge','At the end of your turn, a Poison type heals 1 HP. Any other holder loses 1 HP.'],
 coin:['Amulet Coin','Once per turn, gives you 1 energy after the holder attacks.'],
 lum:['Lum Berry',"Cures the holder's first status right away."],
 herb:['Mental Herb','Blocks the first Taunt, Encore, Disable or Cursed Body. Then used up.'],
-shed:['Shed Shell',"The holder's speed can't be lowered, and Arena Trap, Whirlpool and Vine Whip can't stop it from moving."],
+shed:['Shed Shell',"Speed can't be lowered. Arena Trap, Whirlpool and Vine Whip can't stop it from moving."],
 balloon:['Air Balloon',"Ground attacks and spikes can't hurt the holder. Pops the first time another attack hits it."],
 boots:['Heavy-Duty Boots',"Spikes don't affect the holder, and it can move through boulders."],
-eject:['Eject Button','After an attack hits the holder, it moves to an empty tile adjacent to your crystal. Then used up.']};
+eject:['Eject Button','When hit by an attack, the holder moves next to your crystal. Then used up.']};
 const itemOf=c=>!c?null:c.startsWith('gem')?[c.slice(3)+' Gem',`Its first ${c.slice(3)} attack does +1 damage. Then used up.`]:ITEMS[c];
 /* every item code this Pokémon can hold */
 const itemsFor=k=>Object.keys(ITEMS).flatMap(c=>c==='gem'?[...new Set(P[k].atk.filter(q=>q.dmg&&!q.fixed&&q.t&&!['Super Fang','Guillotine'].includes(q.n)).map(q=>'gem'+q.t))]:[c]);
@@ -687,7 +687,7 @@ const MT={};for(const k in P)MT[k]=P[k].atk.find(q=>q.dmg).t;
 function evaluate(S,me){
   if(S.win!==null)return S.win===me?1e5:-1e5;
   let v=0;const mine=team(S,me),opp=team(S,1-me),bold=1+Math.min(3,S.T/12);
-  const worth=(u,s)=>{let w=u.hp+6;const f=1-s;
+  const worth=(u,s)=>{let w=u.hp+6;const f=1-s;if(u.item)w+=itemWorth(u);
     if(u.st==='psn'&&u.k!=='Alakazam')w-=Math.min(u.hp,alive(S,f,'Weezing')?5:3);
     if(u.st==='brn')w-=u.k==='Heracross'?-1:3+(alive(S,f,'Ninetales')?1.5:0);
     if(u.st==='par')w-=2.6;if(u.st==='slp')w-=s===me?0:3.2;
@@ -763,6 +763,46 @@ function planTurn(S,n=STYLES.length,seed=1){
     const v=evaluate(C,me);if(v>bestV){bestV=v;bestL=L}if(bestV>9e4)break}
   return bestL}
 /* Back-row order for a CPU team: sturdy in the middle around the totem. */
+/* ---- which items the CPU gives out ----
+   itemFit scores one item on one Pokémon against the opposing team, or returns -1 if it would do nothing useful there.
+   aiItems then finds the best full set with no repeats (mix adds a little chance, so teams differ), trying every combination through a table of who already has one. */
+const HARD=['Super Fang','Guillotine'],hits=k=>P[k].atk.filter(q=>q.dmg&&!q.fixed&&!HARD.includes(q.n)),
+  pow=q=>Math.max(q.d,2),wide=q=>['area','all','front3','block','bomb','spear','diag'].includes(q.s)?.5:0,
+  fly=k=>P[k].types.includes('Flying')||k==='Misdreavus',
+  vs=(t,k)=>{const c=CHART[t];if(!c)return 0;const T=P[k].types;if(T.some(x=>c[2].includes(x))||t==='Ground'&&k==='Misdreavus')return-3;return T.filter(x=>c[0].includes(x)).length-T.filter(x=>c[1].includes(x)).length};
+const GIVES={psn:['Venusaur','Weezing','Nidoking','Forretress'],brn:['Gengar','Houndoom','Arcanine','Ninetales','Magcargo'],par:['Tangela','Ampharos','Electrode'],slp:['Butterfree','Jynx','Magcargo','Hypno']};
+const NOST={psn:['Poison','Steel'],brn:['Fire'],par:['Electric'],slp:[]};
+function itemFit(k,c,foes){
+  const p=P[k],A=hits(k),two=p.atk.every(q=>q.dmg),both=two&&A.length===2,top=A.length?Math.max(...A.map(pow)):0,W=A.length?Math.max(...A.map(wide)):0,num=f=>foes.filter(f).length;
+  if(c.startsWith('gem')){const q=A.filter(q=>q.t===c.slice(3)).sort((a,b)=>pow(b)-pow(a))[0];return q?1.5+pow(q)*.18+wide(q)-(pow(q)<top?.4:0):-1}
+  switch(c){
+    case'claw':return p.sp>3?.6:2.3+(p.sp===1?1:p.sp===2?.4:0)+top*.12;
+    case'band':return both&&top>=3?2+W+Math.abs(pow(A[0])-pow(A[1]))*.25:-1;
+    case'scarf':return both&&p.sp<4?1.6+(p.sp<3?.6:0)+top*.08:-1;
+    case'life':return k==='Alakazam'?3.6:A.length&&p.hp>=9?.7+W+p.hp*.04:-1;
+    case'belt':{const n=num(f=>A.some(q=>vs(q.t,f)>0));return n>=2?.5+n*.42:-1}
+    case'scope':{const L=p.atk.filter(q=>['line','pass','all','spear'].includes(q.s));return L.length?1+Math.max(...L.map(q=>q.dmg?pow(q):2))*.2+(k==='Marowak'?1:0):-1}
+    case'sash':return k==='Dragonite'||k==='Shuckle'?-1:4.3-p.hp*.24;
+    case'vest':{const n=num(f=>P[f].atk.some(q=>q.dmg&&q.s!=='melee'&&q.s!=='toss'&&q.s!=='diag'&&!q.fixed));return two&&n>=2?.7+n*.25+p.hp*.05:-1}
+    case'sitrus':return 1.7+p.hp*.06;
+    case'bell':return A.length&&p.hp>=9?.9+(two?.3:0)+(W?.2:0):-1;
+    case'sludge':return p.types.includes('Poison')?3.4:-1;
+    case'coin':return k==='Scizor'||k==='Togetic'?2.4:1.4;
+    case'lum':{if(['Alakazam','Heracross','Starmie'].includes(k))return-1;const n=num(f=>Object.keys(GIVES).some(s=>GIVES[s].includes(f)&&!p.types.some(t=>NOST[s].includes(t))));return n?.9+n*.6+top*.06:-1}
+    case'herb':{const n=num(f=>['Umbreon','Quagsire','Venomoth','Gengar'].includes(f));return n?.7+n*.6+(both?0:.5):-1}
+    case'shed':{const n=num(f=>f==='Dugtrio'&&!fly(k)||['Kingdra','Tangela','Politoed','Quagsire','Piloswine','Ampharos'].includes(f));return n?.6+n*.55+(p.sp===1?.3:0):-1}
+    case'balloon':{const w=vs('Ground',k),n=num(f=>P[f].atk.some(q=>q.dmg&&q.t==='Ground'));return w<0||fly(k)||!n?-1:.6+n*(.6+.6*w)}
+    case'boots':{const n=num(f=>f==='Cloyster'||f==='Forretress')*.8+num(f=>f==='Golem')*.5;return n&&!fly(k)?.7+n:-1}
+    case'eject':return p.hp<=11&&p.atk.some(q=>q.s!=='melee')?1.1:-1}
+  return-1}
+function aiItems(tm,foes,mix=0){const F={},fit=(k,c)=>{const z=k+c;if(F[z]===undefined){const f=itemFit(k,c,foes);F[z]=f<0?-1:f+Math.random()*mix}return F[z]};let D=new Map([[0,{v:0,L:tm.map(()=>null)}]]);
+  for(const c of new Set(tm.flatMap(itemsFor))){const N=new Map(D);for(const[m,o]of D)tm.forEach((k,i)=>{if(m>>i&1||!itemsFor(k).includes(c))return;const f=fit(k,c);if(f<0)return;const b=m|1<<i,v=o.v+f+100,e=N.get(b);if(!e||v>e.v){const L=o.L.slice();L[i]=c;N.set(b,{v,L})}});D=N}
+  let b=null;for(const o of D.values())if(!b||o.v>b.v)b=o;return b.L}
+/* What an unused item is worth to its holder, so the CPU doesn't waste one or lock itself into its weaker attack. */
+const KEEP={sash:1.6,sitrus:1.3,lum:.8,herb:.6,balloon:.6,claw:.6,eject:.5,scope:.4};
+function itemWorth(u){const c=u.item;if(c==='sash')return u.hp===u.max?KEEP.sash:.3;if(c.startsWith('gem'))return.5;
+  if((c==='band'||c==='scarf')&&u.last!==undefined){const[p,q]=[P[u.k].atk[u.last],P[u.k].atk[1-u.last]].map(pow);return q>p?-.5*(q-p):.2}
+  return KEEP[c]||.2}
 function aiOrder(tm,side){const row=side?0:N*(N-1),slots=(N===9?[3,4,5,2,6,1,7]:N===7?[2,3,4,1,5,0,6]:[2,3,4,5,1,6,0,7]).map(x=>row+x).filter(t=>t!==TOT[side]).slice(0,6);
   const idx=tm.map((k,i)=>i).sort((p,q)=>P[tm[q]].hp-P[tm[p]].hp),R=[];idx.forEach((i,j)=>R[i]=slots[j]);return R}
 
@@ -788,6 +828,6 @@ function danger(v,id,tiles){const R={};
       for(const z in M){g.t=+z;g.mv=dist(from,g.t);if(hit()){R[t].push({id:g.id,now:0});break}}
       g.t=from;g.moved=0;g.mv=mv;S.energy[g.side]=e}}
   return R}
-root.E={steps,span,going,sleepBlocked,danger,planEasy,P,CHART,NM,TOT,D4,X,Y,at,dist,near,step,dirOf,on,has,nm,newGame,clone,view,get,pieceAt,team,foes,empty,speedInfo,moves,legalPath,whyNoMove,doMove,next,whyNoAttack,victims,cost,doAttack,bounceChoices,doBounce,endTurn,setBoard,size,aiStep,act,greedy,planTurn,aiOrder,areaTiles,typeMod,calc,ITEMS,itemOf,itemsFor,itemsOk,status,evaluate,floats,LOADED};
+root.E={aiItems,itemFit,steps,span,going,sleepBlocked,danger,planEasy,P,CHART,NM,TOT,D4,X,Y,at,dist,near,step,dirOf,on,has,nm,newGame,clone,view,get,pieceAt,team,foes,empty,speedInfo,moves,legalPath,whyNoMove,doMove,next,whyNoAttack,victims,cost,doAttack,bounceChoices,doBounce,endTurn,setBoard,size,aiStep,act,greedy,planTurn,aiOrder,areaTiles,typeMod,calc,ITEMS,itemOf,itemsFor,itemsOk,status,evaluate,floats,LOADED};
 if(typeof module!=='undefined')module.exports=root.E;
 })(typeof window!=='undefined'?window:globalThis);
