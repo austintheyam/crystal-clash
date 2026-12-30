@@ -39,12 +39,23 @@ function slash(ty,t){const p=pos(t),u=W/N();for(let i=0;i<3;i++)add({a:-i*.06,l:
 function glow(ty,t){const p=pos(t),u=W/N();add({l:.6,draw:(c,k)=>{c.globalAlpha=Math.sin(k*3.14)*.8;c.fillStyle=HI[ty];c.beginPath();c.arc(p.x,p.y,u*.55,0,7);c.fill()}});for(let i=0;i<10;i++)add({ty,x:p.x+R(-.4,.4)*u,y:p.y+R(0,.4)*u,vy:-u*R(.5,1.3),s:R(.06,.12)*u,l:R(.5,.8),vr:4})}
 function lob(ty,a,b,ms){const p=pos(a),q=pos(b),u=W/N();add({l:ms/1000,draw:(c,k)=>{const y=p.y+(q.y-p.y)*k-Math.sin(k*3.14)*u*1.6;c.fillStyle='#fff6df';c.strokeStyle='#6b5a33';c.lineWidth=2;c.beginPath();c.ellipse(p.x+(q.x-p.x)*k,y,u*.2,u*.27,k*9,0,7);c.fill();c.stroke()}})}
 function bone(a,b,ms,back){const p=pos(back?b:a),q=pos(back?a:b),u=W/N();add({l:ms/1000,draw:(c,k)=>{c.translate(p.x+(q.x-p.x)*k,p.y+(q.y-p.y)*k);c.rotate(k*22);c.strokeStyle='#fffbe8';c.lineWidth=u*.14;c.lineCap='round';c.shadowColor='#0008';c.shadowBlur=3;c.beginPath();c.moveTo(-u*.26,u*.1);c.lineTo(0,-u*.12);c.lineTo(u*.26,u*.1);c.stroke()}})}
+/* Dragon Dance: two ribbons of dragon fire wind up around the user, meet above it, and flare */
+function ribbons(t,ms){const p=pos(t),u=W/N(),TU=6.283,at=(k,h)=>{const a=h*3.1416+k*TU*2.4,r=u*(.86-.34*k*k);return{x:p.x+Math.cos(a)*r,y:p.y+u*(.46-1.16*k)+Math.sin(a)*r*.4,z:Math.sin(a)}};
+  add({l:ms/1000,draw:(c,k)=>{const fade=Math.min(1,(1-k)*6,k*9);c.lineCap='round';
+    c.globalAlpha=fade*.35;c.fillStyle=HI.Dragon;c.beginPath();c.ellipse(p.x,p.y+u*.36,u*.62,u*.2,0,0,7);c.fill();
+    for(const h of[0,1])for(let j=26;j>=0;j--){const kk=k-j*.011;if(kk<=0)continue;const a=at(kk,h),b=at(Math.max(0,kk-.013),h),w=1-j/27;if(a.z<0&&Math.hypot(a.x-p.x,a.y-(p.y-u*.12))<u*.43)continue;c.globalAlpha=fade*w*(a.z>0?1:.75);
+      for(const[s,m]of[[h?'#f7b733':TC.Dragon,.24],[h?'#fff3b0':HI.Dragon,.1]]){c.strokeStyle=s;c.lineWidth=u*m*w+1;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(a.x,a.y);c.stroke()}
+      if(!j){c.globalAlpha=fade;c.fillStyle='#fff';c.beginPath();c.arc(a.x,a.y,u*.1,0,7);c.fill()}}}});
+  for(let i=0;i<14;i++)add({ty:'Dragon',a:-i*ms/16000,x:p.x+R(-.5,.5)*u,y:p.y+u*.4,vy:-u*R(.7,1.5),s:R(.05,.1)*u,l:R(.4,.7)})}
+function flare(t){const p=pos(t),u=W/N();burst('Dragon',t,22);
+  add({l:.5,draw:(c,k)=>{const n=12;c.translate(p.x,p.y);c.globalAlpha=(1-k)*.9;c.strokeStyle='#fff3b0';c.lineCap='round';c.lineWidth=u*.07*(1-k)+.5;for(let i=0;i<n;i++){const a=i*6.283/n,r=u*(.45+k*.55);c.beginPath();c.moveTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a)*(r+u*.3*(1-k)),Math.sin(a)*(r+u*.3*(1-k)));c.stroke()}}})}
 async function play(e,q,lunge){
-  if(quiet()||!cv)return wait(250);size();const ty=q.t||'',to=e.to,f=e.t,end=t=>burst(ty,t,q.d>=5?26:16);
+  if(FX.off)return wait(480);if(quiet()||!cv)return wait(250);size();const ty=q.t||'',to=e.to,f=e.t,end=t=>burst(ty,t,q.d>=5?26:16);
   const far=to.reduce((p,t)=>Math.max(p,Math.abs((t%N())-(f%N()))+Math.abs((t/N()|0)-(f/N()|0))),0);
   if(q.s==='tomb'){const c=e.pk[0];lob('Rock',f,c,420);await wait(420);burst('Rock',c,20);to.forEach(end);return wait(220)}
   if(q.s==='ferry'){burst('Water',f,16);await wait(260);burst('Water',e.pk[0],16);return wait(200)}
   if(q.s==='fly'){await wait(200);for(const t of to){slash(ty,t);end(t)}return wait(240)}
+  if(q.n==='Dragon Dance'){if(lunge.dance)lunge.dance(1150);ribbons(f,960);await wait(860);flare(f);return wait(380)}
   if(!to.length||!q.dmg&&(q.s==='self'||q.s==='spikes'||q.s==='future')){glow(ty,f);return wait(480)}
   if(q.boom){glow('Fire',f);await wait(260);wave('Fire',f,3);await wait(200);to.forEach(t=>burst('Fire',t,20));return wait(260)}
   if(q.s==='area'||q.s==='diag'){wave(ty,f,q.r);await wait(300);to.forEach(end);return wait(180)}
@@ -58,5 +69,5 @@ async function play(e,q,lunge){
   if(!q.dmg){to.forEach(t=>{shot(ty,f,t,340)});await wait(350);to.forEach(t=>glow(ty,t));return wait(300)}
   to.forEach(t=>shot(ty,f,t,300));await wait(330);to.forEach(end);return wait(190);
 }
-return{play,wait,burst:(ty,t)=>{if(cv&&!quiet()){size();burst(ty,t)}},mount(c){cv=c;cx=c.getContext('2d');ps=[];raf=0},speed:1,n:8}
+return{play,wait,burst:(ty,t)=>{if(cv&&!FX.off&&!quiet()){size();burst(ty,t)}},mount(c){cv=c;cx=c.getContext('2d');ps=[];raf=0},speed:1,n:8}
 })();

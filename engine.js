@@ -19,7 +19,7 @@ const mon=(k,types,hp,sp,ab,abText,a1,a2)=>P[k]={k,types:types.split('/'),hp,sp,
 mon('Charizard','Fire/Flying',10,2,'Blaze','+1 damage while at 5 HP or less.',
  a('Aerial Ace','Flying',4,'melee',1,{pierce:1,x:'Ignores protection and anything that weakens it.'}),a('Flamethrower','Fire',3,'line',3));
 mon('Butterfree','Bug/Flying',9,3,'Compound Eyes','Its attacks ignore anything that blocks or reduces them.',
- a('Gust','Flying',2,'melee',1,{x:'Pushes the target straight back as far as it can go.'}),a('Sleep Powder','Grass',0,'within',2,{st:'slp',x:'Puts the target to sleep.'}));
+ a('Gust','Flying',3,'melee',1,{x:'Pushes the target straight back as far as it can go.'}),a('Sleep Powder','Grass',0,'within',2,{st:'slp',x:'Puts the target to sleep.'}));
 mon('Blastoise','Water',11,2,'Torrent','Its attacks cost no energy while at 5 HP or less.',
  a('Hydro Pump','Water',3,'line',3),a('Skull Bash','Normal',5,'skull',1,{x:"Loads this turn and is protected on the opponent's next turn only. Release it on your next turn for free, or it is lost."}));
 mon('Venusaur','Grass/Poison',11,2,'Overgrow','While at 5 HP or less, heals 1 HP when its attack does damage.',
@@ -37,7 +37,7 @@ mon('Dugtrio','Ground',7,4,'Arena Trap',"Adjacent opponents can't move, except F
 mon('Magneton','Electric/Steel',8,2,'Magnet Pull',"Opposing Flying and Levitate Pokémon can't move through pieces.",
  a('Thunderbolt','Electric',3,'within',2),a('Lock On','',0,'within',3,{x:'The target takes +3 damage from attacks for the rest of the turn.'}));
 mon('Tangela','Grass',11,2,'Leaf Guard',"Opposing Ground Pokémon can't move through pieces or use Dig. Tangela can't be pushed or pulled.",
- a('Stun Spore','Grass',0,'area',2,{st:'par',area:1,x:'Paralyzes every opponent in range.'}),a('Vine Whip','Grass',2,'line',3,{x:'Pulls the target in until it is next to Tangela.'}));
+ a('Stun Spore','Grass',0,'area',2,{st:'par',area:1,x:'Paralyzes every opponent in range.'}),a('Vine Whip','Grass',2,'line',3,{x:"Pulls the target in until it is adjacent to Tangela. The target can't move on its next turn. Hits crystals, but doesn't pull them."}));
 mon('Weezing','Poison',13,2,'Stench','Poisoned opponents take 2 damage each turn instead of 1.',
  a('Smog','Poison',1,'within',2,{st:'psn',x:'Poisons the target.'}),a('Self-Destruct','Normal',4,'area',3,{area:1,boom:1,x:'Hits every opponent in range and knocks out the user.'}));
 mon('Alakazam','Psychic',8,3,'Magic Guard','Only takes damage from attacks.',
@@ -50,7 +50,7 @@ mon('Ampharos','Electric',11,2,'Plus','Its team gets +2 energy at the start of e
  a('Thunder Punch','Electric',2,'melee',1,{st:'par',x:'Paralyzes the target.'}),a('Signal Beam','Bug',2,'line',3));
 mon('Heracross','Bug/Fighting',9,2,'Guts',"+2 damage while poisoned, burned or paralyzed, and Burn doesn't weaken it.",
  a('Megahorn','Bug',5,'melee',1),a('Reversal','Fighting',0,'melee',1,{dmg:true,v:1,dt:'Missing HP',x:'Damage equals the HP Heracross is missing.'}));
-mon('Sneasel','Dark/Ice',8,4,'Pickpocket','Damaging a Pokémon leaves the opponent 2 less energy next turn.',
+mon('Sneasel','Dark/Ice',8,4,'Pickpocket','Attacking a Pokémon leaves the opponent 2 less energy next turn, even at 0 damage, unless the target is protected.',
  a('Beat Up','Dark',2,'melee',1,{v:1,dt:'2+',x:'+1 damage for each teammate within 2.'}),a('Ice Shard','Ice',2,'pass',2,{x:'Hits past a piece in between.'}));
 mon('Jynx','Ice/Psychic',7,3,'Forewarn','The first attack to hit it each turn does 2 less damage.',
  a('Lovely Kiss','Normal',2,'melee',1,{st:'slp',x:'Puts the target to sleep.'}),a('Blizzard','Ice',2,'area',2,{area:1,x:'Hits every opponent in range.'}));
@@ -67,31 +67,31 @@ mon('Togetic','Fairy/Flying',10,2,'Serene Grace','Can use both attacks in the sa
 mon('Mr. Mime','Psychic/Fairy',8,2,'Filter',"Weaknesses don't add damage against it.",
  a('Reflect','Psychic',0,'self',2,{x:'Shields each teammate that is within 2 when you use it. They take 2 less damage from attacks until your next turn, wherever they move and even if Mr. Mime is knocked out. Doesn\'t cover Mr. Mime or the crystal.'}),a('Psybeam','Psychic',3,'line',3));
 mon('Steelix','Steel/Ground',13,1,'Rock Head','Takes 1 less damage from attacks by adjacent opponents.',
- a('Iron Tail','Steel',4,'melee',1),a('Dig','Ground',3,'dig',2,{x:'Tunnels 1 or 2 spaces, then hits an opponent next to where it surfaces, up to 3 spaces from where it started.'}));
+ a('Iron Tail','Steel',4,'melee',1),a('Dig','Ground',3,'dig',2,{x:'Tunnels 1 or 2 spaces, then hits one opponent adjacent to where it surfaces, up to 3 spaces from where it started.'}));
 mon('Machamp','Fighting',11,2,'No Guard','Attacks by and against it ignore anything that blocks or reduces damage.',
  a('Seismic Toss','Fighting',3,'toss',1,{x:'Then throws the target onto an empty tile within 2.'}),a('Cross Chop','Fighting',5,'melee',1));
 mon('Dragonite','Dragon/Flying',10,2,'Multiscale','Takes 2 less damage from attacks while at full HP.',
- a('Dragon Claw','Dragon',5,'melee',1),a('Hurricane','Flying',3,'within',2));
+ a('Dragon Claw','Dragon',4,'melee',1),a('Dragon Dance','Dragon',0,'self',0,{x:'On its next turn only, Dragonite has +2 speed and its attack does +2 damage.'}));
 mon('Misdreavus','Ghost',9,3,'Levitate','Immune to Ground attacks and Arena Trap, and can move over other pieces.',
  a('Perish Song','Normal',0,'within',2,{x:"At the end of the target's third turn, both are knocked out, unless Misdreavus goes first."}),a('Hex','Ghost',3,'within',2,{x:'+2 damage if the target has a status.'}));
 mon('Forretress','Bug/Steel',11,1,'Overcoat','Immune to anything that hits an area.',
  a('Gyro Ball','Steel',0,'melee',1,{dmg:true,v:1,dt:'2 + speed',x:"Damage is 2 plus the target's current speed."}),a('Toxic Spikes','Poison',0,'spikes',2,{x:'Places 2 hidden spikes, up to 4 on the board. Each poisons an opponent that enters, then disappears.'}));
 mon('Nidoking','Poison/Ground',11,2,'Poison Point','Poisons any opponent that attacks it while adjacent.',
  a('Poison Jab','Poison',3,'melee',1,{st:'psn',x:'Poisons the target.'}),a('Earth Power','Ground',3,'within',2));
-mon('Starmie','Water/Psychic',8,3,'Natural Cure','Cured of any status after doing at least 1 damage.',
- a('Rapid Spin','Normal',2,'melee',1,{x:'If it does damage, clears all spikes from the whole board.'}),a('Surf','Water',3,'block',2,{area:1,ff:1,x:'Hits everything in a block 3 wide and 2 deep, including teammates.'}));
+mon('Starmie','Water/Psychic',8,3,'Natural Cure','Cured of any status after attacking an opponent, even at 0 damage, unless the target is protected.',
+ a('Rapid Spin','Normal',2,'melee',1,{x:'Clears all spikes from the whole board, unless the target is immune or protected.'}),a('Surf','Water',3,'block',2,{area:1,ff:1,x:'Hits everything in a block 3 wide and 2 deep, including teammates.'}));
 mon('Scizor','Bug/Steel',10,2,'Technician',"Its team's attacks with 2 or less base damage do +1 damage, including its own.",
- a('U-turn','Bug',3,'melee',1,{x:'If it does damage, Scizor can move up to 2 more spaces.'}),a('Bullet Punch','Steel',2,'melee',1,{cost:0,x:'Costs no energy.'}));
+ a('U-turn','Bug',3,'melee',1,{x:'Then Scizor can move up to 2 more spaces, unless the target was protected.'}),a('Bullet Punch','Steel',2,'melee',1,{cost:0,x:'Costs no energy.'}));
 mon('Politoed','Water',11,2,'Damp','Nobody can use Explosion or Self-Destruct.',
  a('Helping Hand','Normal',0,'ally',2,{x:"A teammate's next attack this turn does +3 damage to every target."}),a('Bubble Beam','Water',2,'line',3,{slow:1,x:'The target has -1 speed on its next turn.'}));
-mon('Cloyster','Water/Ice',10,2,'Shell Armor','Takes 2 less damage from adjacent opponents, and 1 more from ranged attacks.',
+mon('Cloyster','Water/Ice',10,2,'Shell Armor','Takes 2 less damage from attacks by adjacent opponents, and 1 more from opponents that aren\'t adjacent.',
  a('Spikes','Ground',0,'spikes',2,{x:'Places 2 hidden spikes, up to 4 on the board. Each does 2 damage to an opponent that enters, then disappears.'}),a('Icicle Spear','Ice',2,'spear',3,{x:'Fires in up to 2 directions, including diagonally.'}));
 mon('Houndoom','Dark/Fire',8,3,'Flash Fire','Takes no damage from Fire attacks. Being hit by one gives its next attack +3 damage.',
  a('Heat Wave','Fire',2,'front3',1,{st:'brn',area:1,x:'Hits and burns every opponent in the 3 tiles in front.'}),a('Foul Play','Dark',0,'melee',1,{dmg:true,v:1,dt:"Target's best",x:"Damage equals the target's strongest attack, at least 2."}));
 mon('Hitmontop','Fighting',10,2,'Intimidate','Opponents within 2 do 1 less damage with their attacks.',
  a('Triple Kick','Fighting',3,'area',1,{max:3,x:'Hits up to 3 adjacent opponents.'}),a('Sucker Punch','Dark',2,'melee',1,{dt:'2 or 5',x:'5 damage if the target attacked on its last turn.'}));
 mon('Arcanine','Fire',10,3,'Justified','+1 damage against any opponent that damaged your Pokémon on its last turn.',
- a('Fire Fang','Fire',2,'melee',1,{st:'brn',x:'Burns the target.'}),a('Extreme Speed','Normal',3,'line',3,{x:'Dashes to the tile next to the target.'}));
+ a('Fire Fang','Fire',2,'melee',1,{st:'brn',x:'Burns the target.'}),a('Extreme Speed','Normal',3,'line',3,{x:'Dashes in a straight line until it is adjacent to the target, then hits it.'}));
 mon('Sunflora','Grass',10,2,'Solar Power','Can pay 2 more energy for 2 more damage.',
  a('Solar Beam','Grass',3,'line',2),a('Giga Drain','Grass',2,'melee',1,{x:'If it does damage, Sunflora heals 2 HP.'}));
 mon('Espeon','Psychic',8,3,'Magic Bounce','Once per turn, for 1 energy, moves a status from itself or a teammate within 2 to an enemy within 2.',
@@ -105,25 +105,25 @@ mon('Marowak','Ground',9,2,'Lightning Rod','Electric attacks aimed at teammates 
 mon('Umbreon','Dark',13,2,'Synchronize','An opponent that gives it a status gets the same one.',
  a('Taunt','Dark',0,'within',3,{x:'For 3 turns, the target can only use attacks that do damage.'}),a('Payback','Dark',3,'melee',1,{dt:'3 or 5',x:"5 damage if Umbreon took damage on the opponent's last turn."}));
 mon('Lanturn','Water/Electric',12,2,'Volt Absorb','Electric attacks heal it for 2 instead of hurting it.',
- a('Discharge','Electric',2,'within',2,{x:'Jumps to every opponent next to one it hit, and keeps going.'}),a('Waterfall','Water',4,'melee',1));
+ a('Discharge','Electric',2,'within',2,{x:'Jumps to every opponent adjacent to one it hit, and keeps going.'}),a('Waterfall','Water',4,'melee',1));
 mon('Victreebel','Grass/Poison',10,2,'Gluttony','Heals 2 HP when it spits out an opponent.',
  a('Sludge Bomb','Poison',4,'exact',2),a('Swallow','Normal',4,'melee',1,{x:'Takes the target off the board until your next turn, then spits it out for the damage.'}));
-mon('Azumarill','Water/Fairy',11,2,'Huge Power',"+2 damage if it hasn't used its regular move this turn.",
+mon('Azumarill','Water/Fairy',11,2,'Huge Power',"+2 damage if it hasn't used its standard movement this turn.",
  a('Play Rough','Fairy',4,'melee',1),a('Aqua Jet','Water',2,'pass',2,{x:'Hits past a piece in between.'}));
-mon('Exeggutor','Grass/Psychic',13,1,'Harvest',"Heals 1 HP at the end of its turn if it didn't use its regular move.",
- a('Egg Bomb','Normal',1,'bomb',4,{area:1,x:'Hits every opponent on the chosen tile and the 4 next to it.'}),a('Wood Hammer','Grass',6,'melee',1,{x:'Exeggutor takes 2 damage.'}));
+mon('Exeggutor','Grass/Psychic',13,1,'Harvest',"Heals 1 HP at the end of its turn if it didn't use its standard movement.",
+ a('Egg Bomb','Normal',1,'bomb',4,{area:1,x:'Hits every opponent on the chosen tile and the 4 adjacent to it.'}),a('Wood Hammer','Grass',6,'melee',1,{x:'Exeggutor takes 2 damage.'}));
 mon('Quagsire','Water/Ground',13,1,'Unaware',"Opponents' damage bonuses don't work against it.",
  a('Encore','Normal',0,'within',3,{x:'For 3 turns, the target can only repeat its last attack. It must have attacked already.'}),a('Mud Shot','Ground',3,'line',2,{slow:1,x:'The target has -1 speed on its next turn.'}));
 mon('Venomoth','Bug/Poison',9,3,'Tinted Lens',"Resistances don't reduce its damage.",
- a('Disable','Normal',0,'within',3,{x:"For 3 turns, the target can't use its last attack. It must have attacked already."}),a('Silver Wind','Bug',3,'area',1,{area:1,d8:1,x:'Hits every opponent on the 8 tiles around Venomoth.'}));
+ a('Disable','Normal',0,'within',3,{x:"For 3 turns, the target can't use its last attack. It must have attacked already."}),a('Silver Wind','Bug',3,'area',1,{area:1,d8:1,x:'Hits every surrounding opponent, including diagonally.'}));
 mon('Skarmory','Steel/Flying',9,2,'Weak Armor',"After an opponent's attack damages it, +2 speed on its next turn.",
- a('Steel Wing','Steel',3,'melee',1,{x:'If it does damage, Skarmory takes 1 less damage from attacks until your next turn.'}),a('Air Cutter','Flying',2,'fly',3,{x:'Flies 2 or 3 spaces in a straight line to an empty tile and hits every opponent it passes over.'}));
+ a('Steel Wing','Steel',3,'melee',1,{x:'Skarmory takes 1 less damage from attacks until your next turn, unless the target was protected.'}),a('Air Cutter','Flying',2,'fly',3,{x:'Flies 2 or 3 spaces in a straight line to an empty tile and hits every opponent it passes over.'}));
 mon('Piloswine','Ice/Ground',12,2,'Snow Cloak','Takes 1 less damage from attacks by opponents that are not adjacent.',
- a('Take Down','Normal',4,'line',3,{x:'Charges to the tile next to the target. Piloswine takes 2 damage.'}),a('Icy Wind','Ice',2,'front3',1,{area:1,slow:1,x:'Hits every opponent in the 3 tiles in front. They have -1 speed on their next turn.'}));
-mon('Golem','Rock/Ground',13,1,'Sand Veil','Takes 1 less damage from attacks while next to a boulder.',
- a('Rock Tomb','Rock',2,'tomb',2,{area:1,x:"Drops a boulder on an empty tile and hits every opponent next to it. The boulder blocks the way like a Pokémon would, for 3 of the opponent's turns."}),a('Rollout','Rock',2,'melee',1,{dt:'2, 4 or 6',x:'Does 2 more each turn in a row that it does damage, up to 6.'}));
-mon('Lapras','Water/Ice',11,1,'Hydration',"While next to a Water type on either side, it can't have a status and any it has is cured.",
- a('Dive','Water',0,'ferry',2,{x:'Dives up to 2 spaces in a straight line, under anything in the way. It can bring one teammate from the 8 tiles around it, who surfaces on any empty tile around Lapras.'}),a('Freeze-Dry','Ice',3,'line',2,{d8:1,x:'Can aim diagonally. Strong against Water types.'}));
+ a('Take Down','Normal',4,'line',3,{x:'Charges in a straight line until it is adjacent to the target, then hits it. Piloswine takes 2 damage.'}),a('Icy Wind','Ice',2,'front3',1,{area:1,slow:1,x:'Hits every opponent in the 3 tiles in front. They have -1 speed on their next turn.'}));
+mon('Golem','Rock/Ground',13,1,'Sand Veil','Takes 1 less damage from attacks while adjacent to a boulder.',
+ a('Rock Tomb','Rock',2,'tomb',2,{area:1,x:"Drops a boulder on an empty tile and hits every opponent adjacent to it. The boulder blocks the way like a Pokémon would, for 3 of the opponent's turns."}),a('Rollout','Rock',2,'melee',1,{dt:'2, 4 or 6',x:'Does 2 more each turn in a row that it hits, up to 6.'}));
+mon('Lapras','Water/Ice',11,1,'Hydration',"While adjacent to a Water type on either side, it can't have a status and any it has is cured.",
+ a('Dive','Water',0,'ferry',2,{x:'Dives up to 2 spaces in a straight line, under anything in the way. It can bring one surrounding teammate, who surfaces on any empty tile surrounding Lapras.'}),a('Freeze-Dry','Ice',3,'line',2,{d8:1,x:'Can aim diagonally. Strong against Water types.'}));
 mon('Raticate','Normal',8,3,'Hustle','Can move again for free after knocking out an opponent.',
  a('Super Fang','Normal',0,'melee',1,{dmg:true,v:1,nt:1,dt:'Half of HP',x:"Takes half of the target's current HP, rounded up. No effect on protected Pokémon."}),a('Crunch','Dark',3,'melee',1,{x:'The target takes +1 damage from other attacks this turn.'}));
 mon('Noctowl','Normal/Flying',11,2,'Keen Eye','Reveals hidden enemy tiles within 3.',
@@ -132,8 +132,8 @@ mon('Pinsir','Bug',10,2,'Mold Breaker',"Its attacks ignore the target's ability.
  a('Guillotine','Normal',0,'melee',1,{dmg:true,v:1,nt:1,dt:'Knockout',x:'Knocks out a target at 5 HP or less. Does nothing above that, or to protected Pokémon.'}),a('X-Scissor','Bug',3,'diag',1,{area:1,x:'Hits every opponent on the 4 diagonal tiles.'}));
 mon('Hypno','Psychic',11,2,'Insomnia',"Opponents take 1 damage when they wake up.",
  a('Hypnosis','Psychic',0,'within',2,{st:'slp',x:'Puts the target to sleep.'}),a('Dream Eater','Psychic',3,'melee',1,{dt:'3 or 6',x:'6 damage to a sleeping target, and Hypno heals 3 HP.'}));
-mon('Jolteon','Electric',7,4,'Quick Feet','+1 damage if its regular move ended at least 2 spaces from where it started.',
- a('Volt Switch','Electric',2,'voltsw',1,{x:'If it does damage, Jolteon can switch places with a teammate.'}),a('Pin Missile','Bug',1,'pin',2,{x:'Hits up to 2 different opponents.'}));
+mon('Jolteon','Electric',7,4,'Quick Feet','+1 damage if its standard movement ended at least 2 spaces from where it started.',
+ a('Volt Switch','Electric',2,'voltsw',1,{x:'Then Jolteon can switch places with a teammate, unless the target is immune or protected.'}),a('Pin Missile','Bug',1,'pin',2,{x:'Hits up to 2 different opponents.'}));
 mon('Ninetales','Fire',9,3,'Drought','Burned opponents take 1 damage at the end of their turn.',
  a('Inferno','Fire',1,'line',2,{st:'brn',x:'Burns the target.'}),a('Extrasensory','Psychic',3,'within',2));
 mon('Rhydon','Ground/Rock',13,2,'Reckless','Opponents your team pushes into a piece or the edge take 2 more damage.',
@@ -143,7 +143,7 @@ mon('Primeape','Fighting',8,3,'Anger Point',"After an opponent's attack damages 
  a('Outrage','Dragon',6,'melee',1,{cost:4,x:'Costs 4 energy.'}),a('Rage Fist','Ghost',2,'melee',1,{v:1,dt:'2+',x:'+1 damage for each teammate that has been knocked out.'}));
 mon('Gyarados','Water/Flying',10,2,'Moxie','After it knocks out an opponent, its attacks do +2 damage on its next turn.',
  a('Aqua Tail','Water',4,'melee',1),a('Twister','Dragon',2,'front3',1,{area:1,x:'Hits every opponent in the 3 tiles in front, then pushes each 1 space straight back.'}));
-mon('Magmar','Fire',9,3,'Vital Spirit',"Magmar and teammates next to it can't be put to sleep.",
+mon('Magmar','Fire',9,3,'Vital Spirit',"Magmar and adjacent teammates can't be put to sleep.",
  a('Overheat','Fire',5,'line',2,{x:"Magmar's attacks do 3 less damage on its next turn."}),a('Low Kick','Fighting',2,'melee',1,{v:1,dt:'7 - speed',x:"Damage is 7 minus the target's base speed. Does 2 to a crystal."}));
 let N=8;const X=t=>t%N,Y=t=>(t/N)|0,at=(x,y)=>x>=0&&y>=0&&x<N&&y<N?y*N+x:-1;
 const dist=(p,q)=>Math.abs(X(p)-X(q))+Math.abs(Y(p)-Y(q));
@@ -159,7 +159,7 @@ const nm=u=>u.totem?(u.side?"CPU's crystal":'Your crystal'):(u.side?"CPU's ":'Yo
 
 /* ---------- state ---------- */
 /* Every piece has the same fields in the same order, which keeps copying fast. */
-function Unit(o){this.id=o.id;this.dbT=o.dbT;this.dbI=o.dbI;this.waT=o.waT;this.wgT=o.wgT;this.roT=o.roT;this.roN=o.roN;this.k=o.k;this.side=o.side;this.t=o.t;this.hp=o.hp;this.max=o.max;this.totem=o.totem;this.st=o.st;this.used=o.used;this.moved=o.moved;this.mv=o.mv;this.atkT=o.atkT;this.bonus=o.bonus;this.crT=o.crT;this.dealtT=o.dealtT;this.dis=o.dis;this.encT=o.encT;this.featT=o.featT;this.flashT=o.flashT;this.fwT=o.fwT;this.guardT=o.guardT;this.helpT=o.helpT;this.hurtT=o.hurtT;this.last=o.last;this.loadT=o.loadT;this.lockT=o.lockT;this.lockWhy=o.lockWhy;this.mbT=o.mbT;this.noSlp=o.noSlp;this.out=o.out;this.perBy=o.perBy;this.perT=o.perT;this.purT=o.purT;this.refT=o.refT;this.rootT=o.rootT;this.slowN=o.slowN;this.slowT=o.slowT;this.spit=o.spit;this.sw=o.sw;this.swBy=o.swBy;this.tauT=o.tauT;this.wakeT=o.wakeT;this.seen=o.seen;this.angT=o.angT;this.loT=o.loT;this.moxT=o.moxT;}
+function Unit(o){this.id=o.id;this.dbT=o.dbT;this.dbI=o.dbI;this.waT=o.waT;this.ddT=o.ddT;this.wgT=o.wgT;this.roT=o.roT;this.roN=o.roN;this.k=o.k;this.side=o.side;this.t=o.t;this.hp=o.hp;this.max=o.max;this.totem=o.totem;this.st=o.st;this.used=o.used;this.moved=o.moved;this.mv=o.mv;this.atkT=o.atkT;this.bonus=o.bonus;this.crT=o.crT;this.dealtT=o.dealtT;this.dis=o.dis;this.encT=o.encT;this.featT=o.featT;this.flashT=o.flashT;this.fwT=o.fwT;this.guardT=o.guardT;this.helpT=o.helpT;this.hurtT=o.hurtT;this.last=o.last;this.loadT=o.loadT;this.lockT=o.lockT;this.lockWhy=o.lockWhy;this.mbT=o.mbT;this.noSlp=o.noSlp;this.out=o.out;this.perBy=o.perBy;this.perT=o.perT;this.purT=o.purT;this.refT=o.refT;this.rootT=o.rootT;this.slowN=o.slowN;this.slowT=o.slowT;this.spit=o.spit;this.sw=o.sw;this.swBy=o.swBy;this.tauT=o.tauT;this.wakeT=o.wakeT;this.seen=o.seen;this.angT=o.angT;this.loT=o.loT;this.moxT=o.moxT;}
 const TOT=[59,3]; // whoever goes first has theirs left of centre, the other right of centre, so they share a column
 /* Board size: 8, or 9 with nobody allowed to start on a corner. Totems stand in the middle of each back row. */
 function setBoard(n,first=0){N=n;ALL=[...Array(n*n).keys()];const x=first?n>>1:(n-1)>>1;TOT[0]=n*(n-1)+x;TOT[1]=x}
@@ -167,7 +167,7 @@ const size=()=>N;
 function newGame(teams,orders,first=0){setBoard(N,first); // orders: tile for each unit
   const S={N,T:0,first,turn:first,energy:[0,0],units:[],spikes:[],fs:[],boom:[],wish:[],ko:[-9,-9],drain:[0,0],trick:-1,win:null,log:[],ev:[],sid:0,rocks:[]};
   teams.forEach((tm,s)=>tm.forEach((k,i)=>S.units.push(new Unit({id:S.units.length,k,side:s,t:orders[s][i],hp:P[k].hp,max:P[k].hp,st:null,used:[],moved:0,mv:0}))));
-  for(const s of[0,1])S.units.push(new Unit({id:12+s,k:'Totem',totem:1,side:s,t:TOT[s],hp:20,max:20,st:null,used:[]}));
+  for(const s of[0,1])S.units.push(new Unit({id:12+s,k:'Totem',totem:1,side:s,t:TOT[s],hp:16,max:16,st:null,used:[]}));
   begin(S);return S;
 }
 function clone(S,sim){const C=Object.assign({},S,{energy:S.energy.slice(),drain:S.drain.slice(),ko:S.ko.slice(),units:S.units.map(u=>{const c=new Unit(u);c.used=u.used.slice();return c}),
@@ -190,7 +190,7 @@ function speedInfo(S,u){
   if(u.totem)return{sp:0,cost:0};
   let sp=P[u.k].sp;if(S.T<=S.trick)sp=5-sp;
   if(u.k!=='Dodrio'&&alive(S,u.side,'Dodrio'))sp++;
-  if(u.waT===S.T)sp+=2;
+  if(u.waT===S.T)sp+=2;if(u.ddT===S.T)sp+=2;
   let cost=1;if(u.st==='par'){if(sp>1){sp--;cost=2}else cost=3}
   if(u.slowT===S.T)sp=Math.max(0,sp-(u.slowN||1));
   return{sp,cost};
@@ -292,51 +292,60 @@ function base(S,u,g,q){
   }
   return q.d;
 }
-function calc(S,u,g,q,o={}){
+/* why, when given, collects every step of the sum as [amount, reason] for the battle log. */
+function calc(S,u,g,q,o={},why){
   const mold=u.k==='Pinsir',ng=u.k==='Machamp'||g.k==='Machamp',ign=q.pierce||u.k==='Butterfree'||ng;
-  const cap=d=>g.k==='Shuckle'&&!ign&&!mold?Math.min(3,d):d;
+  const cap=d=>g.k==='Shuckle'&&!ign&&!mold&&d>3?(why&&why.push([3-d,P.Shuckle.ab]),3):d;
   if(q.fixed)return has(g,'Normal')?0:3;
   if(q.n==='Super Fang')return g.totem||has(g,'Ghost')?0:cap(Math.ceil(g.hp/2));
   if(q.n==='Guillotine')return g.totem||has(g,'Ghost')||g.hp>5?0:g.hp;
   const adj=!o.remote&&dist(u.t,g.t)===1;
-  let d=base(S,u,g,q);const low=d<=2;
+  let d=base(S,u,g,q);const low=d<=2;if(why)why.push([d,'base']);
+  const add=(n,w)=>{d+=n;if(why)why.push([n,w])},mine=k=>P[k].ab;
   if(!(g.k==='Quagsire'&&!mold)&&!o.remote){
-    if(u.k==='Charizard'&&u.hp<=5)d++;
-    if(u.k==='Heracross'&&u.st&&u.st!=='slp')d+=2;
-    if(u.k==='Azumarill'&&!u.moved)d+=2;
-    if(u.k==='Kingdra'&&!adj)d++;
-    if(low&&alive(S,u.side,'Scizor'))d++;
-    if(u.k==='Jolteon'&&u.mv>=2)d++;if(u.moxT===S.T)d+=2;
-    if(u.k==='Arcanine'&&g.dealtT===S.T-1&&!g.totem)d++;
-    if(u.k==='Porygon2'&&!g.totem&&speedInfo(S,g).sp>speedInfo(S,u).sp)d++;
-    if(o.help)d+=3;if(o.flash)d+=3;if(o.solar)d+=2;
-    if(g.loT===S.T)d+=3;if(g.crT===S.T)d++;
+    if(u.k==='Charizard'&&u.hp<=5)add(1,mine(u.k));
+    if(u.k==='Heracross'&&u.st&&u.st!=='slp')add(2,mine(u.k));
+    if(u.k==='Azumarill'&&!u.moved)add(2,mine(u.k));
+    if(u.k==='Kingdra'&&!adj)add(1,mine(u.k));
+    if(low&&alive(S,u.side,'Scizor'))add(1,mine('Scizor'));
+    if(u.k==='Jolteon'&&u.mv>=2)add(1,mine(u.k));if(u.moxT===S.T)add(2,mine('Gyarados'));if(u.ddT===S.T)add(2,'Dragon Dance');
+    if(u.k==='Arcanine'&&g.dealtT===S.T-1&&!g.totem)add(1,mine(u.k));
+    if(u.k==='Porygon2'&&!g.totem&&speedInfo(S,g).sp>speedInfo(S,u).sp)add(1,mine(u.k));
+    if(o.help)add(3,'Helping Hand');if(o.flash)add(3,mine('Houndoom'));if(o.solar)add(2,'extra energy');
+    if(g.loT===S.T)add(3,'Lock On');if(g.crT===S.T)add(1,'Crunch');
   }
-  d+=typeMod(S,q.t,u,g);if(q.n==='Freeze-Dry'&&!g.totem&&has(g,'Water'))d+=2;
+  const tm=typeMod(S,q.t,u,g);d+=tm;if(why)typeWhy(q.t,g,tm,u,why);if(q.n==='Freeze-Dry'&&!g.totem&&has(g,'Water'))add(2,'Freeze-Dry against Water');
   if(!o.remote){
-    if(u.st==='brn'&&u.k!=='Heracross'&&!g.totem)d-=2;
-    if(!ign){if(u.featT===S.T)d-=3;if(foes(S,u.side).some(f=>f.k==='Hitmontop'&&dist(f.t,u.t)<=2)&&g.side!==u.side)d--}
+    if(u.st==='brn'&&u.k!=='Heracross'&&!g.totem)add(-2,'burned');
+    if(!ign){if(u.featT===S.T)add(-3,u.k==='Magmar'?'weakened':'Feather Dance');if(foes(S,u.side).some(f=>f.k==='Hitmontop'&&dist(f.t,u.t)<=2)&&g.side!==u.side)add(-1,mine('Hitmontop'))}
   }
   if(!g.totem){
     if(!ign){
-      if(g.refT>=S.T)d-=2;if(g.wgT===S.T&&g.side!==u.side)d--;if(g.k==='Golem'&&!mold&&g.side!==u.side&&(S.rocks||[]).some(r=>dist(r.t,g.t)===1))d--;
-      if(g.k!=='Clefable'&&team(S,g.side).some(f=>f.k==='Clefable'&&dist(f.t,g.t)===1))d--;
+      if(g.refT>=S.T)add(-2,'Reflect');if(g.wgT===S.T&&g.side!==u.side)add(-1,'Steel Wing');if(g.k==='Golem'&&!mold&&g.side!==u.side&&(S.rocks||[]).some(r=>dist(r.t,g.t)===1))add(-1,mine(g.k));
+      if(g.k!=='Clefable'&&team(S,g.side).some(f=>f.k==='Clefable'&&dist(f.t,g.t)===1))add(-1,mine('Clefable'));
       if(!mold){
-        if(g.k==='Snorlax'&&(q.t==='Fire'||q.t==='Ice'))d-=2;
-        if(g.k==='Steelix'&&adj&&g.side!==u.side)d--;
-        if(g.k==='Piloswine'&&!adj&&g.side!==u.side)d--;
-        if(g.k==='Cloyster'&&adj&&g.side!==u.side)d-=2;
-        if(g.k==='Dragonite'&&g.hp===g.max)d-=2;
-        if(g.k==='Jynx'&&g.fwT!==S.T)d-=2;
+        if(g.k==='Snorlax'&&(q.t==='Fire'||q.t==='Ice'))add(-2,mine(g.k));
+        if(g.k==='Steelix'&&adj&&g.side!==u.side)add(-1,mine(g.k));
+        if(g.k==='Piloswine'&&!adj&&g.side!==u.side)add(-1,mine(g.k));
+        if(g.k==='Cloyster'&&adj&&g.side!==u.side)add(-2,mine(g.k));
+        if(g.k==='Dragonite'&&g.hp===g.max)add(-2,mine(g.k));
+        if(g.k==='Jynx'&&g.fwT!==S.T)add(-2,mine(g.k));
       }}
-    if(g.k==='Cloyster'&&!adj&&!mold)d++;
+    if(g.k==='Cloyster'&&!adj&&!mold)add(1,mine(g.k));
   }
   return cap(Math.max(0,d));
 }
+/* The type matchup, one line for each of the target's types that matters */
+function typeWhy(ty,g,m,u,why){
+  if(g.totem||!ty)return;const c=CHART[ty];if(m===-3){const t=P[g.k].types.find(t=>c[2].includes(t));why.push([-3,t?t+' immunity':P[g.k].ab]);return}
+  let n=0;for(const t of P[g.k].types){if(c[0].includes(t)){n++;why.push([1,t+' weakness'])}if(c[1].includes(t)){n--;why.push([-1,t+' resistance'])}}
+  if(n!==m)why.push([m-n,P[m<n?g.k:u.k].ab]);
+}
+const because=(d,why,sum=0)=>{if(!why||why.length<2)return'';return' ('+why.map(([n,w])=>w==='base'?n+' base':(n>0?'+':'\u2212')+Math.abs(n)+' '+w).join(', ')+')'};
 function heal(S,u,n){if(!on(u)||u.totem)return;const h=Math.min(n,u.max-u.hp);if(h>0){u.hp+=h;ev(S,{k:'h',t:u.t,n:h});log(S,nm(u)+' healed '+h+' HP.')}}
-function hurt(S,g,d,by){
+function hurt(S,g,d,by,note=''){
   if(!on(g)&&!g.sw||d<=0)return 0;
-  g.hp-=d;g.hurtT=S.T;ev(S,{k:'d',t:g.t,n:d});log(S,nm(g)+' took '+d+' damage.');
+  g.hp-=d;g.hurtT=S.T;ev(S,{k:'d',t:g.t,n:d});log(S,nm(g)+' took '+d+' damage'+note+'.');
   if(by&&by.side!==g.side&&!g.totem)by.dealtT=S.T;
   if(g.hp<=0){g.hp=0;ko(S,g);if(by&&by.k==='Gyarados'&&by.side!==g.side&&!g.totem)by.moxT=S.T+2;if(by&&by.k==='Raticate'&&by.side!==g.side&&!g.totem&&on(by)&&S.turn===by.side)by.bonus=Math.max(1,speedInfo(S,by).sp)}
   return d;
@@ -358,9 +367,9 @@ function canStatus(S,g,st,src){
 function sleepWhy(S,g,src){
   if(g.totem||canStatus(S,g,'slp',src))return'';const n=nm(g);
   if(g.st==='slp')return n+' is already asleep';if(g.st)return n+' is already '+NM[g.st]+', and can only have one status';
-  if(wet(S,g))return n+" can't get a status next to a Water type (Hydration)";
+  if(wet(S,g))return n+" can't get a status while adjacent to a Water type (Hydration)";
   if(g.noSlp>=S.T)return n+" just woke up, and can't be put to sleep twice in a row";
-  return g.k==='Magmar'?n+" can't be put to sleep (Vital Spirit)":n+" can't be put to sleep next to Magmar (Vital Spirit)"}
+  return g.k==='Magmar'?n+" can't be put to sleep (Vital Spirit)":n+" can't be put to sleep while adjacent to Magmar (Vital Spirit)"}
 /* Opponents a sleep attack reaches that would stay awake: [{t,why}] */
 function sleepBlocked(S,u,i){const q=P[u.k].atk[i];if(q.st!=='slp')return[];const ok=okTarget(u,q);
   return(q.s==='line'?lineTargets(S,u,q,ok):near(u.t,q.r).filter(t=>{const g=pieceAt(S,t);return g&&ok(g)})).map(t=>({t,why:sleepWhy(S,pieceAt(S,t),u)})).filter(x=>x.why)}
@@ -371,6 +380,8 @@ function status(S,g,st,src,noSync){
   if(g.k==='Umbreon'&&src&&src.side!==g.side&&!noSync)status(S,src,st,null,true);
   return true;
 }
+/* HIT counts the targets an attack really reached: not protected, and not immune to its type or by ability. Side effects need that, not damage. */
+let HIT=0;
 /* One attack landing on one target. Returns damage done. */
 function strike(S,u,g,q,o){
   if(!on(g)||S.win!==null)return 0;
@@ -383,14 +394,14 @@ function strike(S,u,g,q,o){
     if(q.area&&g.k==='Forretress'&&!ign&&!mold){ev(S,{k:'t',t:g.t,m:'No effect'});return 0}
   }
   let d=0;
-  if(q.dmg){d=calc(S,u,g,q,o);if(g.k==='Jynx')g.fwT=S.T;
-    if(d)hurt(S,g,d,u);else{ev(S,{k:'t',t:g.t,m:'0'});log(S,nm(g)+' took no damage.')}}
+  if(q.dmg){const why=S.log?[]:null;d=calc(S,u,g,q,o,why);const note=because(d,why);if(g.k==='Jynx')g.fwT=S.T;
+    if(d)hurt(S,g,d,u,note);else{ev(S,{k:'t',t:g.t,m:'0'});log(S,nm(g)+' took no damage'+note+'.')}}
   if(d>0&&foe&&g.k==='Primeape')g.angT=S.T+1;if(d>0&&foe&&g.k==='Skarmory')g.waT=S.T+1;
-  if(q.st&&(!q.dmg||d>0))status(S,g,q.st,u);
+  const im=!!q.dmg&&typeMod(S,q.t,u,g)===-3;if(!im)HIT++;if(q.st&&!im)status(S,g,q.st,u);
   if(foe&&!g.totem&&!o.remote){
     if(adj&&!mold&&on(u)){if(g.k==='Electrode')status(S,u,'par',g);if(g.k==='Magcargo')status(S,u,'brn',g);if(g.k==='Nidoking')status(S,u,'psn',g)}
     if(g.k==='Gengar'&&!mold)u.dis={i:o.i,T:S.T+2};
-    if(u.k==='Sneasel'&&d>0)S.drain[g.side]=2;
+    if(u.k==='Sneasel')S.drain[g.side]=2;
   }
   return d;
 }
@@ -507,28 +518,29 @@ function doAttack(S,id,i,pk,o={}){
   log(S,nm(u)+' used '+q.n+(q.s==='spikes'||q.s==='future'?' somewhere nearby.':'.'));ev(S,{k:'a',t:u.t,m:q.n,to:V.map(g=>g.t),ty:q.t});
   const O={i,help:u.helpT===S.T,flash:u.flashT>=S.T,solar:!!o.solar&&u.k==='Sunflora'};
   let tot=0;const each=()=>{for(const g of V)if(g&&on(u)|| g&&q.boom)tot+=strike(S,u,g,q,O)};
-  const g=V[0];
+  const g=V[0];HIT=0;
   switch(q.n){
     case'Skull Bash':if(!wasLoaded){u.loadT=S.T;u.guardT=S.T+1;log(S,nm(u)+' is loading Skull Bash.')}else{each();u.loadT=-9}break;
     case'Hyper Beam':each();u.lockT=S.T+2;u.lockWhy='Recharging';break;
     case'Explosion':case'Self-Destruct':each();ko(S,u);break;
     case'Gust':{const tg=g;tot+=strike(S,u,tg,q,O);shove(S,u,tg,9);break}
     case'Twister':{const dd=dirOf(u.t,pk[0]);for(const f of V){const im=typeMod(S,q.t,u,f)===-3;tot+=strike(S,u,f,q,O);if(!im&&f.side!==me&&f.k!=='Forretress')shove(S,u,f,1,dd)}break}
-    case'Steel Wing':each();if(tot>0)u.wgT=S.T+1;break;
+    case'Steel Wing':each();if(HIT)u.wgT=S.T+1;break;
     case'Air Cutter':each();if(on(u))enter(S,u,pk[0]);break;
-    case'Take Down':{const d=dirOf(u.t,g.t);while(on(u)&&dist(u.t,g.t)>1)enter(S,u,step(u.t,d));if(on(u)){each();if(on(u))hurt(S,u,2,null)}break}
+    case'Take Down':{const d=dirOf(u.t,g.t);while(on(u)&&dist(u.t,g.t)>1)enter(S,u,step(u.t,d));if(on(u)){each();if(on(u))hurt(S,u,2,null,' (recoil)')}break}
     case'Rock Tomb':each();S.rocks=(S.rocks||[]).concat({t:pk[0],side:me,T:S.T+5});break;
-    case'Rollout':{const n=u.roT===S.T-2?u.roN:0;each();if(tot>0){u.roN=n+1;u.roT=S.T}break}
+    case'Rollout':{const n=u.roT===S.T-2?u.roN:0;each();if(HIT){u.roN=n+1;u.roT=S.T}break}
     case'Dive':{const f=pk.length>1?pieceAt(S,pk[1]):null;enter(S,u,pk[0]);if(f&&on(u)){log(S,nm(f)+' rode along.');if(pk[2]!==f.t)enter(S,f,pk[2])}break}
     case'Overheat':each();u.featT=S.T+2;ev(S,{k:'t',t:u.t,m:'Cooling down'});break;
     case'Dragon Tail':{const im=typeMod(S,q.t,u,g)===-3;tot+=strike(S,u,g,q,O);if(!im)shove(S,u,g,2);break}
-    case'Vine Whip':{tot+=strike(S,u,g,q,O);if(on(g)&&!g.totem&&g.side!==me&&g.k!=='Tangela'&&!warded(S,g,u)){const d=dirOf(g.t,u.t);while(on(g)&&dist(g.t,u.t)>1&&empty(S,step(g.t,d)))enter(S,g,step(g.t,d))}break}
+    case'Vine Whip':{tot+=strike(S,u,g,q,O);if(on(g)&&!g.totem&&g.side!==me&&!warded(S,g,u))g.rootT=S.T+1;if(on(g)&&!g.totem&&g.side!==me&&g.k!=='Tangela'&&!warded(S,g,u)){const d=dirOf(g.t,u.t);while(on(g)&&dist(g.t,u.t)>1&&empty(S,step(g.t,d)))enter(S,g,step(g.t,d))}break}
     case'Lock On':if(!g.totem&&shielded(S,g,u))break;g.loT=S.T;ev(S,{k:'t',t:g.t,m:'Locked on'});break;
     case'Teleport':{const f=pieceAt(S,pk[0]);log(S,nm(f)+' was teleported.');enter(S,f,pk[1]);break}
     case'Baton Pass':swap(S,u,pieceAt(S,pk[0]));break;
     case'Heal Bell':for(const f of team(S,me))if(dist(f.t,u.t)<=2&&f.st){f.st=null;ev(S,{k:'t',t:f.t,m:'Cured'});log(S,nm(f)+' was cured.')}break;
     case'Whirlpool':tot+=strike(S,u,g,q,O);if(on(g)&&!g.totem&&g.side!==me&&g.guardT!==S.T)g.rootT=S.T+1;break;
     case'Pursuit':tot+=strike(S,u,g,q,O);if(on(g)&&!g.totem&&g.guardT!==S.T)g.purT=S.T+1;break;
+    case'Dragon Dance':u.ddT=S.T+2;ev(S,{k:'t',t:u.t,m:'Dragon Dance'});break;
     case'Sweet Scent':S.energy[me]+=4;break;
     case'Wish':S.wish.push({id:pieceAt(S,pk[0]).id,T:S.T+2});break;
     case'Reflect':for(const f of team(S,me))if(f!==u&&dist(f.t,u.t)<=2){f.refT=S.T+1;ev(S,{k:'t',t:f.t,m:'Reflect'})}break;
@@ -538,8 +550,8 @@ function doAttack(S,id,i,pk,o={}){
     case'Toxic Spikes':case'Spikes':{const kind=q.n==='Spikes'?'spk':'tox';for(const t of pk)S.spikes.push({t,side:me,kind,seen:false,n:S.sid++});
       const mine=S.spikes.filter(p=>p.side===me&&p.kind===kind);if(mine.length>4){const cut=mine.slice(0,mine.length-4);S.spikes=S.spikes.filter(p=>!cut.includes(p))}break}
     case'Future Sight':S.fs.push({side:me,by:u.id,tiles:pk.slice(),T:S.T+1,seen:[]});break;
-    case'Rapid Spin':each();if(tot>0&&S.spikes.length){S.spikes=[];S.hid=1;log(S,'Rapid Spin cleared every spike on the board.')}break;
-    case'U-turn':each();if(tot>0&&on(u))u.bonus=2;break;
+    case'Rapid Spin':each();if(HIT&&S.spikes.length){S.spikes=[];S.hid=1;log(S,'Rapid Spin cleared every spike on the board.')}break;
+    case'U-turn':each();if(HIT&&on(u))u.bonus=2;break;
     case'Helping Hand':{const f=pieceAt(S,pk[0]);f.helpT=S.T;ev(S,{k:'t',t:f.t,m:'+3 next'});break}
     case'Extreme Speed':{const d=dirOf(u.t,g.t);while(on(u)&&dist(u.t,g.t)>1)enter(S,u,step(u.t,d));if(on(u))each();break}
     case'Trick Room':S.trick=S.T<=S.trick?-1:S.T+1;log(S,S.trick<0?'Trick Room ended.':'Trick Room: speeds are flipped.');break;
@@ -551,9 +563,9 @@ function doAttack(S,id,i,pk,o={}){
     case'Swallow':if(g.totem||shielded(S,g,u))break;g.sw=1;g.swBy=u.id;u.spit={id:g.id,T:S.T+2};log(S,nm(g)+' was swallowed.');break;
     case'Giga Drain':each();if(tot>0)heal(S,u,2);break;
     case'Dream Eater':{const z=g.st==='slp';each();if(z&&tot>0)heal(S,u,3);break}
-    case'Wood Hammer':each();hurt(S,u,2,null);break;
+    case'Wood Hammer':each();hurt(S,u,2,null,' (recoil)');break;
     case'Crunch':each();if(on(g)&&!g.totem&&!warded(S,g,u))g.crT=S.T;break;
-    case'Volt Switch':each();if(tot>0&&on(u)&&pk[1]!==undefined)swap(S,u,pieceAt(S,pk[1]));break;
+    case'Volt Switch':each();if(HIT&&on(u)&&pk[1]!==undefined)swap(S,u,pieceAt(S,pk[1]));break;
     case'Roar':if(shielded(S,g,u))break;log(S,nm(g)+' was driven away.');for(const t of pk.slice(1)){if(!on(g))break;enter(S,g,t)}break;
     default:each();
   }
@@ -561,7 +573,7 @@ function doAttack(S,id,i,pk,o={}){
   if(!q.dmg&&V.length)for(const f of V)if(f&&f.side!==me&&f.k==='Gengar')u.dis={i,T:S.T+2};
   if(q.dmg){if(O.help)u.helpT=-1;if(O.flash)u.flashT=-1}
   if(u.k==='Venusaur'&&tot>0&&u.hp<=5)heal(S,u,1);
-  if(u.k==='Starmie'&&tot>0&&u.st){u.st=null;log(S,nm(u)+' cured itself.')}
+  if(u.k==='Starmie'&&u.st&&V.some(g=>g&&g.side!==me&&g.guardT!==S.T)){u.st=null;log(S,nm(u)+' cured itself.')}
   reveal(S);check(S);return true;
 }
 function shielded(S,g,u){if(g.guardT===S.T&&u.k!=='Butterfree'&&u.k!=='Machamp'){ev(S,{k:'t',t:g.t,m:'Protected'});return true}return false}
@@ -635,15 +647,16 @@ function evaluate(S,me){
     if(s!==me){if(u.slowT===S.T+1)w-=(()=>{const c=new Unit(u);c.slowT=-1;return speedInfo(S,c).sp})()<2?1.2:.5;if(u.rootT===S.T+1)w-=1.1;if(u.tauT>S.T)w-=['Clefable','Mr. Mime','Togetic','Politoed','Butterfree','Venusaur','Tangela','Porygon2','Espeon','Hypno'].includes(u.k)?2.6:.2;
       if(u.featT===S.T+1)w-=PW[u.k]>3?1.8:1;if(u.dbT>S.T){const A=P[u.k].atk,p=z=>z.dmg?Math.max(z.d,2):1.2;w-=Math.min(3.2,(.5+.45*Math.max(0,p(A[u.dbI])-p(A[1-u.dbI])))*(.55+.15*Math.min(3,Math.ceil((u.dbT-S.T)/2))))}if(u.encT>S.T&&u.last!==undefined){const A=P[u.k].atk,p=z=>z.dmg?z.d:0,l=A[u.last];w-=Math.min(3.2,(.5+.45*Math.max(0,p(A[1-u.last])-p(l)))*(.55+.15*Math.min(3,Math.ceil((u.encT-S.T)/2))))}if(u.perT)w-=(u.hp+6)*.55;if(u.purT===S.T+1)w-=.7}
     return w};
-  const threat=(u,list)=>{const ds=[];for(const f of list){if(f.st==='slp'||f.lockT===S.T+1)continue;const i=speedInfo(S,f);const mvs=f.rootT===S.T+1?0:i.sp;if(dist(f.t,u.t)<=mvs+RD[f.k])ds.push(Math.max(1,PW[f.k]+(u.totem?0:typeMod(S,MT[f.k],f,u))-(f.st==='brn'&&!u.totem?2:0)-(u.refT>S.T?2:0)-(u.wgT>S.T?1:0)-(f.featT===S.T+1?3:0)))}
+  const threat=(u,list)=>{const ds=[];for(const f of list){if(f.st==='slp'||f.lockT===S.T+1)continue;const i=speedInfo(S,f);const mvs=f.rootT===S.T+1?0:i.sp+(f.ddT===S.T+1?2:0);if(dist(f.t,u.t)<=mvs+RD[f.k])ds.push(Math.max(1,PW[f.k]+(u.totem?0:typeMod(S,MT[f.k],f,u))-(f.st==='brn'&&!u.totem?2:0)-(u.refT>S.T?2:0)-(u.wgT>S.T?1:0)-(f.featT===S.T+1?3:0)+(f.ddT===S.T+1?2:0)))}
     ds.sort((p,q)=>q-p);return ds.slice(0,3).reduce((p,q)=>p+q,0)};
   for(const g of S.units)if(g.perBy!==undefined&&g.side!==me&&!g.out)v-=(get(S,g.perBy).hp+6)*.5;
+  for(const u of mine)if(u.ddT>=S.T&&u.st!=='slp'){let n=dist(u.t,get(S,13-me).t);for(const f of opp)n=Math.min(n,dist(f.t,u.t));v+=n<=speedInfo(S,u).sp+(u.ddT>S.T?2:0)+1?2.8:.4}
   for(const u of mine){if(u.perT)v-=(u.hp+6)*.45;v+=worth(u,me);const t=u.guardT===S.T+1?0:threat(u,opp);v-=(t>=u.hp?(u.hp+6)*.2:t*.12)/bold*W.thr;
     let n=99;for(const f of opp)n=Math.min(n,dist(f.t,u.t));n=Math.min(n,dist(u.t,get(S,13-me).t)+1);v-=Math.max(0,n-RD[u.k])*.3*bold*W.adv}
   for(const u of opp)v-=worth(u,1-me);
   for(const u of S.units)if(u.sw&&!u.out)v+=(u.side===me?1:-1)*(u.hp+6)-(u.side===me?4:-4.5);
   const a=get(S,12+me),b=get(S,13-me);
-  v+=a.hp*1.05-(20-a.hp)**2*.03-threat(a,opp)*(a.hp<=10?.5:.14);v-=(b.hp*1.05-(20-b.hp)**2*.03)*W.tot;
+  v+=a.hp*1.05-(a.max-a.hp)**2*.03-threat(a,opp)*(a.hp<=10?.5:.14);v-=(b.hp*1.05-(b.max-b.hp)**2*.03)*W.tot;
   for(const p of S.spikes)v+=(p.side===me?1:-1)*(p.kind==='tox'?1.1:.8)*(opp.some(f=>dist(f.t,p.t)<=3)?1:.4);
   for(const f of S.fs)if(f.side===me)for(const t of f.tiles){const g=pieceAt(S,t);v+=g&&g.side!==me?(g.totem?3:g.st==='slp'||g.rootT===S.T+1?2.6:1.3):.15}
   for(const w of S.wish){const u=get(S,w.id);if(u.side===me)v+=Math.min(3,u.max-u.hp)*.8}
@@ -722,7 +735,7 @@ function reaches(S,g,i,t){const q=P[g.k].atk[i],c=next(S,g,i,[]);if(!c||!c.tiles
 function danger(v,id,tiles){const R={};
   for(const t of tiles){const S=clone(v,true),u=get(S,id);u.t=t;endTurn(S);R[t]=[];if(!on(u)||u.t!==t||S.win!==null)continue;
     for(const g of foes(S,u.side)){if(g.totem||whyNoAttack(S,g))continue;
-      const hit=()=>P[g.k].atk.some((q,i)=>!whyNoAttack(S,g,i)&&(!q.dmg||q.nt||calc(S,g,u,q)>0)&&reaches(S,g,i,t));
+      const hit=()=>P[g.k].atk.some((q,i)=>!whyNoAttack(S,g,i)&&(!q.dmg||q.nt||calc(S,g,u,q)>0||q.st&&typeMod(S,q.t,g,u)!==-3)&&reaches(S,g,i,t));
       if(hit()){R[t].push({id:g.id,now:1});continue}
       const M=moves(S,g),from=g.t,e=S.energy[g.side],c=speedInfo(S,g).cost;S.energy[g.side]-=g.bonus?0:c;g.moved=1;const mv=g.mv;
       for(const z in M){g.t=+z;g.mv=dist(from,g.t);if(hit()){R[t].push({id:g.id,now:0});break}}
